@@ -9,9 +9,9 @@ Alongside Android 15 TV, the **Mersive Solstice Pod Gen3 (`SP8096` / `APQ8096`)*
 </p>
 <p align="center"><em>Debian 12 (Bookworm) ARM64 XFCE4 running live on Mainline Linux 6.12.22 LTS over Middle HDMI 2 (1920x1080) with hardware-accelerated Adreno 530 (Mesa <code>freedreno FD530</code>), ADSP HDMI audio, Venus 4K codec, Bluetooth 4.2, QCA6174A Wi-Fi, and Chromium.</em></p>
 
-## Download Prebuilt Images (`linux-v0.1.0`)
+## Download Prebuilt Images (`linux-v0.1.1`)
 
-Grab the prebuilt images and `SHA256SUMS.txt` from **[Release `linux-v0.1.0`](https://github.com/NotADevIAmaMeatPopsicle/Solstice-Pod-TV/releases/tag/linux-v0.1.0)** and flash or RAM-boot them with **[Pod Patcher v0.2.0+](https://github.com/NotADevIAmaMeatPopsicle/Pod-Patcher/releases/latest)**:
+Grab the prebuilt images and `SHA256SUMS.txt` from **[Release `linux-v0.1.1`](https://github.com/NotADevIAmaMeatPopsicle/Solstice-Pod-TV/releases/tag/linux-v0.1.1)** and flash or RAM-boot them with **[Pod Patcher v0.2.1+](https://github.com/NotADevIAmaMeatPopsicle/Pod-Patcher/releases/latest)**:
 
 - **`pod-linux612-boot-signed.img`** (`23.6 MiB`) — Shared AOSP-signed Mainline Linux `6.12.22` LTS kernel + DTB + self-syncing `switch_root` initramfs.
 - **`pod-linux612-desktop-rootfs.simg`** (`1.47 GiB` sparse / `2900 MiB` ext4) — Debian 12 XFCE4 Desktop; sized to fit cleanly inside SP8096's `3072 MiB` eMMC `system` partition.

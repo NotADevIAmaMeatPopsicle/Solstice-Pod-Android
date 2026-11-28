@@ -6,7 +6,7 @@ Surplus **Mersive Solstice Pod Gen3 (`SP8096`)** units are everywhere right now.
 
 **Two hardware-verified OS targets:**
 - **Android 15 TV (LineageOS 22.2 on Linux `4.4.302`):** Cold self-booting with 4K@60 Hz HDMI out (auto-reconnecting on hot-plug / TV input switch), Venus 4K hardware video decode, 5 GHz Wi-Fi (`ath10k_pci`), Bluetooth A2DP, Gigabit Ethernet, 3.5 mm stereo audio (`J6 AUDIO`), native **HDMI-CEC TV remote control**, and Flirc IR remote verified on a living room TV. (`TC358840` HDMI input remains in progress.)
-- **Mainline Linux `6.12.22` LTS (Debian 12 XFCE4 Desktop & Headless Docker Server):** Prebuilt images ready in **[Release `linux-v0.1.0`](https://github.com/NotADevIAmaMeatPopsicle/Solstice-Pod-TV/releases/tag/linux-v0.1.0)** with Adreno 530 (`Mesa freedreno FD530`), Dual HDMI, audible stereo TV HDMI audio, Venus 4K codec, Wi-Fi, Bluetooth 4.2, Gigabit Ethernet, and Docker Engine (`Portainer CE` & `Uptime Kuma` verified live). See **[docs/LINUX.md](docs/LINUX.md)** and [current status](#current-status) before flashing.
+- **Mainline Linux `6.12.22` LTS (Debian 12 XFCE4 Desktop & Headless Docker Server):** Prebuilt images ready in **[Release `linux-v0.1.1`](https://github.com/NotADevIAmaMeatPopsicle/Solstice-Pod-TV/releases/tag/linux-v0.1.1)** with Adreno 530 (`Mesa freedreno FD530`), Dual HDMI, audible stereo TV HDMI audio, Venus 4K codec, Wi-Fi, Bluetooth 4.2, Gigabit Ethernet, and Docker Engine (`Portainer CE` & `Uptime Kuma` verified live). See **[docs/LINUX.md](docs/LINUX.md)** and [current status](#current-status) before flashing.
 
 <p>
   <a href="https://github.com/NotADevIAmaMeatPopsicle/Solstice-Pod-TV/actions/workflows/ci.yml"><img src="https://github.com/NotADevIAmaMeatPopsicle/Solstice-Pod-TV/actions/workflows/ci.yml/badge.svg" alt="CI" height="18"></a>
@@ -96,7 +96,7 @@ Getting a 2016-era `APQ8096` appliance all the way from stock Android 7.1.1 (Lin
 | **3.5 mm Audio Jack** | WCD9335 (`J6 AUDIO`, `SLIMBUS_6_RX`) | Working | Verified left + right stereo output (`RX2`/`RX3` mixer path) |
 | **HDMI Input** | Toshiba `TC358840` (HDMI → CSI-2) | In progress | DTB grafted; needs kernel headroom trim + V4L2 driver ([notes](docs/AUDIO-AND-HDMI-IN.md)) |
 | **HDMI-CEC** | `qcom,hdmi_tx` CEC (`0021`) + `pod-cec-daemon` | Working | Native TV remote navigation over HDMI 1 (`fb1/cec` -> `/dev/uinput`) |
-| **Linux / Docker** | Mainline Linux `6.12.22` LTS (`Debian 12` Desktop & Server) | **Working** | Full XFCE4 desktop + Docker server: Adreno 530 (`FD530`), Dual HDMI, audible TV HDMI audio, Venus 4K, Wi-Fi, Bluetooth 4.2, GbE, Chromium, Portainer & Uptime Kuma ([guide](docs/LINUX.md) · [images](https://github.com/NotADevIAmaMeatPopsicle/Solstice-Pod-TV/releases/tag/linux-v0.1.0)) |
+| **Linux / Docker** | Mainline Linux `6.12.22` LTS (`Debian 12` Desktop & Server) | **Working** | Full XFCE4 desktop + Docker server: Adreno 530 (`FD530`), Dual HDMI, audible TV HDMI audio, Venus 4K, Wi-Fi, Bluetooth 4.2, GbE, Chromium, Portainer & Uptime Kuma ([guide](docs/LINUX.md) · [images](https://github.com/NotADevIAmaMeatPopsicle/Solstice-Pod-TV/releases/tag/linux-v0.1.1)) |
 | **Windows ARM64** | Experimental `APQ8096` UEFI / drivers | Work in progress | Early research only; not ready for flashing |
 
 ---
