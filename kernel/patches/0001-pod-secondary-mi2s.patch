@@ -28,7 +28,7 @@ index dc304aeb..ab16c39f 100644
 +#ifdef CONFIG_SND_POD_SEC_MI2S
 +	{
 +		.name = LPASS_BE_SEC_MI2S_RX,
-+		.stream_name = "Pod Secondary MI2S Playback",
++		.stream_name = "Secondary MI2S Playback",
 +		.cpu_dai_name = "msm-dai-q6-mi2s.1",
 +		.platform_name = "msm-pcm-routing",
 +		.codec_name = "msm-stub-codec.1",

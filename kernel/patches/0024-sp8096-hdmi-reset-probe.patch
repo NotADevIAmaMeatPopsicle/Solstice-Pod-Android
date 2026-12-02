@@ -1,0 +1,114 @@
+--- a/drivers/media/platform/msm/camera_v2/sensor/cci/pod_hdmi_cci_probe.c
++++ b/drivers/media/platform/msm/camera_v2/sensor/cci/pod_hdmi_cci_probe.c
+@@ -1,6 +1,9 @@
+ // SPDX-License-Identifier: GPL-2.0-only
+ /* Optional one-shot chip ID check for the SP8096 front HDMI bridge. */
+ #include <linux/init.h>
++#include <linux/delay.h>
++#include <linux/gpio.h>
++#include <linux/of_gpio.h>
+ #include <linux/moduleparam.h>
+ #include <linux/of.h>
+ #include <media/v4l2-subdev.h>
+@@ -11,6 +14,10 @@
+ #define TC358840_CHIP_ID_REG	0x0000
+ #define TC358840_CHIP_ID	0x47
+ 
++static bool reset_bridge;
++module_param(reset_bridge, bool, 0400);
++MODULE_PARM_DESC(reset_bridge, "Pulse the SP8096 camera reset before reading");
++
+ static bool enable;
+ module_param(enable, bool, 0400);
+ MODULE_PARM_DESC(enable, "Read the SP8096 HDMI bridge chip ID once at boot");
+@@ -25,8 +32,10 @@
+ 	};
+ 	struct msm_camera_cci_ctrl ctrl = { .cci_info = &client };
+ 	struct device_node *sensor;
++	struct of_phandle_args reset_spec;
+ 	u8 id[2] = {};
+-	int ret, release_ret;
++	int ret, release_ret, reset_gpio = -1;
++	u32 reset_index;
+ 
+ 	if (!enable)
+ 		return 0;
+@@ -37,12 +46,50 @@
+ 		pr_warn("pod-hdmi: SP8096 camera node missing\n");
+ 		return -ENODEV;
+ 	}
++	if (reset_bridge) {
++		ret = of_property_read_u32(sensor, "qcom,gpio-reset", &reset_index);
++		if (ret || reset_index != 1) {
++			of_node_put(sensor);
++			pr_err("pod-hdmi: unexpected reset index\n");
++			return -EINVAL;
++		}
++		ret = of_parse_phandle_with_args(sensor, "gpios", "#gpio-cells", reset_index, &reset_spec);
++		if (ret) {
++			of_node_put(sensor);
++			return ret;
++		}
++		ret = reset_spec.args_count == 2 && reset_spec.args[0] == 30 &&
++			of_device_is_compatible(reset_spec.np, "qcom,msm8996-pinctrl") ? 0 : -EINVAL;
++		of_node_put(reset_spec.np);
++		if (ret) {
++			of_node_put(sensor);
++			pr_err("pod-hdmi: unexpected reset GPIO mapping\n");
++			return ret;
++		}
++		reset_gpio = of_get_named_gpio(sensor, "gpios", reset_index);
++		if (!gpio_is_valid(reset_gpio)) {
++			of_node_put(sensor);
++			pr_err("pod-hdmi: invalid reset GPIO: %d\n", reset_gpio);
++			return -EINVAL;
++		}
++		ret = gpio_request_one(reset_gpio, GPIOF_OUT_INIT_LOW, "pod-hdmi-reset");
++		if (ret) {
++			of_node_put(sensor);
++			pr_err("pod-hdmi: reset GPIO request failed: %d\n", ret);
++			return ret;
++		}
++		usleep_range(1000, 2000);
++		gpio_set_value_cansleep(reset_gpio, 1);
++		msleep(30);
++		pr_info("pod-hdmi: completed reset pulse\n");
++	}
+ 	of_node_put(sensor);
+ 
+ 	client.cci_subdev = msm_cci_get_subdev();
+ 	if (!client.cci_subdev) {
+ 		pr_warn("pod-hdmi: CCI subdevice missing\n");
+-		return -ENODEV;
++		ret = -ENODEV;
++		goto out_gpio;
+ 	}
+ 
+ 	ctrl.cmd = MSM_CCI_INIT;
+@@ -50,7 +97,7 @@
+ 			      VIDIOC_MSM_CCI_CFG, &ctrl);
+ 	if (ret < 0) {
+ 		pr_err("pod-hdmi: CCI init failed: %d\n", ret);
+-		return ret;
++		goto out_gpio;
+ 	}
+ 
+ 	ctrl.cmd = MSM_CCI_I2C_READ;
+@@ -68,11 +115,15 @@
+ 		pr_warn("pod-hdmi: CCI release failed: %d\n", release_ret);
+ 	if (ret < 0) {
+ 		pr_warn("pod-hdmi: bridge ID read failed: %d\n", ret);
+-		return ret;
++		goto out_gpio;
+ 	}
+ 
+ 	pr_info("pod-hdmi: CCI0 address 0x%02x ID bytes %02x %02x\n",
+ 		TC358840_SID, id[0], id[1]);
+-	return id[1] == TC358840_CHIP_ID ? release_ret : -ENODEV;
++	ret = id[1] == TC358840_CHIP_ID ? release_ret : -ENODEV;
++out_gpio:
++	if (reset_gpio >= 0)
++		gpio_free(reset_gpio);
++	return ret;
+ }
+ late_initcall(pod_hdmi_cci_probe);

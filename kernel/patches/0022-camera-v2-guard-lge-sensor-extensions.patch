@@ -1,0 +1,98 @@
+diff --git a/drivers/media/platform/msm/camera_v2/sensor/io/msm_camera_dt_util.c b/drivers/media/platform/msm/camera_v2/sensor/io/msm_camera_dt_util.c
+index 1c0ee92e..374d3dce 100644
+--- a/drivers/media/platform/msm/camera_v2/sensor/io/msm_camera_dt_util.c
++++ b/drivers/media/platform/msm/camera_v2/sensor/io/msm_camera_dt_util.c
+@@ -1648,7 +1648,12 @@ int msm_camera_power_up(struct msm_camera_power_ctrl_t *ctrl,
+ 	}
+ 	rc = msm_camera_request_gpio_table(
+ 		ctrl->gpio_conf->cam_gpio_req_tbl,
+-		ctrl->gpio_conf->cam_gpio_req_tbl_size, 1, ctrl->isDualMode); //LG Change
++		ctrl->gpio_conf->cam_gpio_req_tbl_size, 1,
++#ifdef CONFIG_MACH_LGE
++		ctrl->isDualMode);
++#else
++		false);
++#endif
+ 	if (rc < 0)
+ 		no_gpio = rc;
+ 	if (ctrl->cam_pinctrl_status) {
+@@ -1991,7 +1996,12 @@ int msm_camera_power_down(struct msm_camera_power_ctrl_t *ctrl,
+ 	ctrl->cam_pinctrl_status = 0;
+ 	msm_camera_request_gpio_table(
+ 		ctrl->gpio_conf->cam_gpio_req_tbl,
+-		ctrl->gpio_conf->cam_gpio_req_tbl_size, 0, ctrl->isDualMode); //LG Change
++		ctrl->gpio_conf->cam_gpio_req_tbl_size, 0,
++#ifdef CONFIG_MACH_LGE
++		ctrl->isDualMode);
++#else
++		false);
++#endif
+ 	CDBG("%s exit\n", __func__);
+ 	return 0;
+ }
+diff --git a/drivers/media/platform/msm/camera_v2/sensor/msm_sensor.c b/drivers/media/platform/msm/camera_v2/sensor/msm_sensor.c
+index db19a720..c0939818 100644
+--- a/drivers/media/platform/msm/camera_v2/sensor/msm_sensor.c
++++ b/drivers/media/platform/msm/camera_v2/sensor/msm_sensor.c
+@@ -137,7 +137,9 @@ int msm_sensor_power_down(struct msm_sensor_ctrl_t *s_ctrl)
+ 	power_info = &s_ctrl->sensordata->power_info;
+ 	sensor_device_type = s_ctrl->sensor_device_type;
+ 	sensor_i2c_client = s_ctrl->sensor_i2c_client;
++#ifdef CONFIG_MACH_LGE
+ 	power_info->cameraID = s_ctrl->id;
++#endif
+ 
+ 	if (!power_info || !sensor_i2c_client) {
+ 		pr_err("%s:%d failed: power_info %pK sensor_i2c_client %pK\n",
+@@ -844,7 +846,7 @@ static int msm_sensor_config32(struct msm_sensor_ctrl_t *s_ctrl,
+ 		kfree(reg_setting);
+ 		break;
+ 	}
+-#if 1
++#ifdef CONFIG_MACH_LGE
+ 		case CFG_POWER_UP_WITHOUT_TCS:
+ 			s_ctrl->sensordata->power_info.isDualMode = TRUE;
+ 			//No Break, Continue to CFG_POWER_UP routine
+@@ -865,7 +867,7 @@ static int msm_sensor_config32(struct msm_sensor_ctrl_t *s_ctrl,
+ 				msm_sensor_misc_regulator(s_ctrl, 1);
+ 
+ 			rc = s_ctrl->func_tbl->sensor_power_up(s_ctrl);
+-#if 1
++#ifdef CONFIG_MACH_LGE
+ 			s_ctrl->sensordata->power_info.isDualMode = FALSE;
+ #endif
+ 			if (rc < 0) {
+@@ -880,7 +882,7 @@ static int msm_sensor_config32(struct msm_sensor_ctrl_t *s_ctrl,
+ 			rc = -EFAULT;
+ 		}
+ 		break;
+-#if 1
++#ifdef CONFIG_MACH_LGE
+ 			case CFG_POWER_DOWN_WITHOUT_TCS:
+ 				s_ctrl->sensordata->power_info.isDualMode = TRUE;
+ 				//No Break, Continue to CFG_POWOER_DOWN routine
+@@ -911,7 +913,7 @@ static int msm_sensor_config32(struct msm_sensor_ctrl_t *s_ctrl,
+ 				msm_sensor_misc_regulator(s_ctrl, 0);
+ 
+ 			rc = s_ctrl->func_tbl->sensor_power_down(s_ctrl);
+-#if 1
++#ifdef CONFIG_MACH_LGE
+ 			s_ctrl->sensordata->power_info.isDualMode = FALSE;
+ #endif
+ 			if (rc < 0) {
+@@ -1009,6 +1011,7 @@ static int msm_sensor_config32(struct msm_sensor_ctrl_t *s_ctrl,
+ 		}
+ 		break;
+ 	}
++#ifdef CONFIG_MACH_LGE
+ 	case CFG_SET_PREVIEW_TUNE_ON: {
+ /* LGE_CHANGE_S, LGE Preview tunning for lowlight, dongjin.ha */
+ #if defined(CONFIG_LGE_CAM_PREVIEW_TUNE)
+@@ -1025,6 +1028,7 @@ static int msm_sensor_config32(struct msm_sensor_ctrl_t *s_ctrl,
+ 	}
+ 	break;
+ /* LGE_CHANGE_E, LGE Preview tunning for lowlight, dongjin.ha */
++#endif
+ 	/*LGE_CHANGE_S, LG_AF, 2017, By AF Member*/
+ 	case CFG_GET_SENSER_TEMPERATURE: {
+ 		msm_sensor_get_temperature(s_ctrl, cdata);

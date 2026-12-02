@@ -1,0 +1,107 @@
+diff --git a/drivers/media/platform/msm/camera_v2/sensor/cci/Makefile b/drivers/media/platform/msm/camera_v2/sensor/cci/Makefile
+index 5815bbea..cee61697 100644
+--- a/drivers/media/platform/msm/camera_v2/sensor/cci/Makefile
++++ b/drivers/media/platform/msm/camera_v2/sensor/cci/Makefile
+@@ -2,3 +2,4 @@ ccflags-y += -Idrivers/media/platform/msm/camera_v2
+ ccflags-y += -Idrivers/media/platform/msm/camera_v2/common
+ ccflags-y += -Idrivers/media/platform/msm/camera_v2/sensor/io
+ obj-$(CONFIG_MSM_CCI) += msm_cci.o
++obj-$(CONFIG_MSM_CCI) += pod_hdmi_cci_probe.o
+diff --git a/drivers/media/platform/msm/camera_v2/sensor/cci/msm_cci.c b/drivers/media/platform/msm/camera_v2/sensor/cci/msm_cci.c
+index 9b47d727..585acaee 100644
+--- a/drivers/media/platform/msm/camera_v2/sensor/cci/msm_cci.c
++++ b/drivers/media/platform/msm/camera_v2/sensor/cci/msm_cci.c
+@@ -1690,8 +1690,8 @@ static int32_t msm_cci_config(struct v4l2_subdev *sd,
+ 		/*LGE_CHANGE, CST, check if cci is acquired */
+ 		if(!rc)
+ 			cci_ctrl->cci_info->cci_acquired = 1;
+-		break;
+ #endif
++		break;
+ 
+ 	case MSM_CCI_RELEASE:
+ #ifndef CONFIG_MACH_LGE
+diff --git a/drivers/media/platform/msm/camera_v2/sensor/cci/pod_hdmi_cci_probe.c b/drivers/media/platform/msm/camera_v2/sensor/cci/pod_hdmi_cci_probe.c
+new file mode 100644
+index 00000000..f87c41f7
+--- /dev/null
++++ b/drivers/media/platform/msm/camera_v2/sensor/cci/pod_hdmi_cci_probe.c
+@@ -0,0 +1,78 @@
++// SPDX-License-Identifier: GPL-2.0-only
++/* Optional one-shot chip ID check for the SP8096 front HDMI bridge. */
++#include <linux/init.h>
++#include <linux/moduleparam.h>
++#include <linux/of.h>
++#include <media/v4l2-subdev.h>
++
++#include "msm_cci.h"
++
++#define TC358840_SID		0x0f
++#define TC358840_CHIP_ID_REG	0x0000
++#define TC358840_CHIP_ID	0x47
++
++static bool enable;
++module_param(enable, bool, 0400);
++MODULE_PARM_DESC(enable, "Read the SP8096 HDMI bridge chip ID once at boot");
++
++static int __init pod_hdmi_cci_probe(void)
++{
++	struct msm_camera_cci_client client = {
++		.sid = TC358840_SID,
++		.cci_i2c_master = MASTER_0,
++		.i2c_freq_mode = I2C_STANDARD_MODE,
++		.retries = 3,
++	};
++	struct msm_camera_cci_ctrl ctrl = { .cci_info = &client };
++	struct device_node *sensor;
++	u8 id[2] = {};
++	int ret, release_ret;
++
++	if (!enable)
++		return 0;
++
++	sensor = of_find_node_by_path("/soc/qcom,cci@a0c000/qcom,camera@0");
++	if (!sensor || !of_property_read_bool(sensor, "qcom,tc-hpd-gpio_ctrl")) {
++		of_node_put(sensor);
++		pr_warn("pod-hdmi: SP8096 camera node missing\n");
++		return -ENODEV;
++	}
++	of_node_put(sensor);
++
++	client.cci_subdev = msm_cci_get_subdev();
++	if (!client.cci_subdev) {
++		pr_warn("pod-hdmi: CCI subdevice missing\n");
++		return -ENODEV;
++	}
++
++	ctrl.cmd = MSM_CCI_INIT;
++	ret = v4l2_subdev_call(client.cci_subdev, core, ioctl,
++			      VIDIOC_MSM_CCI_CFG, &ctrl);
++	if (ret < 0) {
++		pr_err("pod-hdmi: CCI init failed: %d\n", ret);
++		return ret;
++	}
++
++	ctrl.cmd = MSM_CCI_I2C_READ;
++	ctrl.cfg.cci_i2c_read_cfg.addr = TC358840_CHIP_ID_REG;
++	ctrl.cfg.cci_i2c_read_cfg.addr_type = MSM_CAMERA_I2C_WORD_ADDR;
++	ctrl.cfg.cci_i2c_read_cfg.data = id;
++	ctrl.cfg.cci_i2c_read_cfg.num_byte = sizeof(id);
++	ret = v4l2_subdev_call(client.cci_subdev, core, ioctl,
++			      VIDIOC_MSM_CCI_CFG, &ctrl);
++
++	ctrl.cmd = MSM_CCI_RELEASE;
++	release_ret = v4l2_subdev_call(client.cci_subdev, core, ioctl,
++				      VIDIOC_MSM_CCI_CFG, &ctrl);
++	if (release_ret < 0)
++		pr_warn("pod-hdmi: CCI release failed: %d\n", release_ret);
++	if (ret < 0) {
++		pr_warn("pod-hdmi: bridge ID read failed: %d\n", ret);
++		return ret;
++	}
++
++	pr_info("pod-hdmi: CCI0 address 0x%02x ID bytes %02x %02x\n",
++		TC358840_SID, id[0], id[1]);
++	return id[1] == TC358840_CHIP_ID ? release_ret : -ENODEV;
++}
++late_initcall(pod_hdmi_cci_probe);
