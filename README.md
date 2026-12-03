@@ -5,7 +5,7 @@
 Surplus **Mersive Solstice Pod Gen3 (`SP8096`)** units are everywhere right now. They are compact matte-black plastic conference-room boxes stuck on **Android 7.1.1** and a 2016 **Linux 3.18** kernel. Inside, though, sits a surprisingly capable **Snapdragon 820 (`APQ8096`)** with 4 GB RAM, 16 GB eMMC, dual HDMI outputs (native 4K@60 Hz + 1080p60), Gigabit Ethernet with PoE+, two USB 3.0 ports, QCA6174A Wi-Fi/Bluetooth, a 3.5 mm jack, and an HDMI-in capture bridge.
 
 **Two hardware-verified OS targets:**
-- **Android 15 TV (LineageOS 22.2 on Linux `4.4.302`):** Cold self-booting with 4K@60 Hz HDMI out (auto-reconnecting on hot-plug / TV input switch), Venus 4K hardware video decode, 5 GHz Wi-Fi (`ath10k_pci`), Bluetooth A2DP, Gigabit Ethernet, 3.5 mm stereo audio (`J6 AUDIO`), native **HDMI-CEC TV remote control**, and Flirc IR remote verified on a living room TV. (`TC358840` HDMI input remains in progress.)
+- **Android 15 TV (LineageOS 22.2 on Linux `4.4.302`):** Cold self-booting with 4K@60 Hz HDMI out (auto-reconnecting on hot-plug / TV input switch), Venus 4K hardware video decode, 5 GHz Wi-Fi (`ath10k_pci`), Bluetooth A2DP, Gigabit Ethernet, 3.5 mm stereo audio (`J6 AUDIO`), native **HDMI-CEC TV remote control**, Flirc IR remote, and hardware-verified `TC358840` 1080p UYVY video + 48 kHz stereo HDMI-in capture (RAM-booted kernel; Android UI presentation app pending).
 - **Mainline Linux `6.12.22` LTS (Debian 12 XFCE4 Desktop & Headless Docker Server):** Now maintained in **[Solstice-Pod-Linux](https://github.com/NotADevIAmaMeatPopsicle/Solstice-Pod-Linux)** (release archive [`linux-v0.1.1`](https://github.com/NotADevIAmaMeatPopsicle/Solstice-Pod-Android/releases/tag/linux-v0.1.1)) with Adreno 530 (`Mesa freedreno FD530`), Dual HDMI, audible stereo TV HDMI audio, live 1080p60 + 48 kHz stereo HDMI-in capture (`TC358840`), Venus 4K codec, Wi-Fi, Bluetooth 4.2, Gigabit Ethernet, and Docker Engine. See **[docs/LINUX.md](docs/LINUX.md)** and [current status](#current-status) before flashing.
 
 <p>
@@ -34,7 +34,7 @@ Surplus **Mersive Solstice Pod Gen3 (`SP8096`)** units are everywhere right now.
 | **Memory** | 4 GB LPDDR4 RAM |
 | **Storage** | 16 GB internal eMMC (~9.4 GB used with Android 15 + starter TV apps) |
 | **Video Out** | Dual HDMI: `HDMI 1` native 4K@60 Hz (`594 MHz` pixel clock) + `HDMI 2` 1080p60 (`ADV7533`) |
-| **Video In** | Front `HDMI-IN` via Toshiba `TC358840` HDMI-to-CSI-2 bridge (work in progress) |
+| **Video In** | Front `HDMI-IN` via Toshiba `TC358840` HDMI-to-CSI-2 bridge (`1080p` UYVY + `48 kHz` stereo capture verified) |
 | **Networking** | Gigabit Ethernet with PoE+ (`atl1c`) + Dual-band 802.11ac Wi-Fi & Bluetooth (`QCA6174A / QCNFA324`) |
 | **USB & Audio** | 2× rear USB 3.0, 1× front USB-C (fastboot/ADB), 3.5 mm stereo audio (`WCD9335`) |
 | **OS & Kernel** | Android 15 (LineageOS 22.2, Linux `4.4.302-podmin+`) **or** Mainline Linux `6.12.22` LTS (Debian 12 Desktop / Docker Server) |
@@ -94,7 +94,7 @@ Getting a 2016-era `APQ8096` appliance all the way from stock Android 7.1.1 (Lin
 | **Bluetooth** | `QCNFA324` (`bluetooth-power.ko` + QTI HAL) | Working | Verified A2DP audio + simultaneous Wi-Fi coexistence |
 | **Ethernet & USB 3.0** | Atheros `atl1c` + `6a00000.dwc3` | Working | 1000 Mbps Full Duplex; KB/mouse & Flirc USB Gen2 verified |
 | **3.5 mm Audio Jack** | WCD9335 (`J6 AUDIO`, `SLIMBUS_6_RX`) | Working | Verified left + right stereo output (`RX2`/`RX3` mixer path) |
-| **HDMI Input** | Toshiba `TC358840` (HDMI → CSI-2) | In progress | DTB grafted; needs kernel headroom trim + V4L2 driver ([notes](docs/AUDIO-AND-HDMI-IN.md)) |
+| **HDMI Input** | Toshiba `TC358840` (HDMI → CSI-2 + `QUAT_MI2S_TX`) | Verified (RAM boot) | Live 1920x1080 UYVY video (`msm_camera_v2`) + 48 kHz stereo audio (`QUAT_MI2S_TX`) verified; Android UI app pending ([notes](docs/AUDIO-AND-HDMI-IN.md)) |
 | **HDMI-CEC** | `qcom,hdmi_tx` CEC (`0021`) + `pod-cec-daemon` | Working | Native TV remote navigation over HDMI 1 (`fb1/cec` -> `/dev/uinput`) |
 | **Linux / Docker** | Mainline Linux `6.12.22` LTS (`Debian 12` Desktop & Server) | **Working** | Full XFCE4 desktop + Docker server + live 1080p60/stereo HDMI-in capture ([Solstice-Pod-Linux](https://github.com/NotADevIAmaMeatPopsicle/Solstice-Pod-Linux) · [guide](docs/LINUX.md) · [images](https://github.com/NotADevIAmaMeatPopsicle/Solstice-Pod-Android/releases/tag/linux-v0.1.1)) |
 | **Windows ARM64** | Experimental `APQ8096` UEFI / drivers | Work in progress | Early research only; not ready for flashing |

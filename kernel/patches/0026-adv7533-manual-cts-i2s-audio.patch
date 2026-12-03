@@ -1,0 +1,42 @@
+diff --git a/drivers/video/fbdev/msm/msm_dba/adv7533.c b/drivers/video/fbdev/msm/msm_dba/adv7533.c
+index 7878276a..d51798e2 100644
+--- a/drivers/video/fbdev/msm/msm_dba/adv7533.c
++++ b/drivers/video/fbdev/msm/msm_dba/adv7533.c
+@@ -264,11 +264,24 @@ static struct adv7533_reg_cfg adv7533_cec_power[] = {
+ };
+ 
+ static struct adv7533_reg_cfg I2S_cfg[] = {
+-	{I2C_ADDR_MAIN, 0x0D, 0x18, 0},	/* Bit width = 16Bits*/
+-	{I2C_ADDR_MAIN, 0x15, 0x20, 0},	/* Sampling Frequency = 48kHz*/
+-	{I2C_ADDR_MAIN, 0x02, 0x18, 0},	/* N value 6144 --> 0x1800*/
+-	{I2C_ADDR_MAIN, 0x14, 0x02, 0},	/* Word Length = 16Bits*/
++	{I2C_ADDR_MAIN, 0x4A, 0xA0, 0},	/* Hide Audio InfoFrame updates */
++	{I2C_ADDR_MAIN, 0x01, 0x00, 0},	/* N[19:16] = 6144 (0x001800) */
++	{I2C_ADDR_MAIN, 0x02, 0x18, 0},	/* N[15:8] */
++	{I2C_ADDR_MAIN, 0x03, 0x00, 0},	/* N[7:0] */
++	{I2C_ADDR_MAIN, 0x07, 0x02, 0},	/* CTS manual 148500 (0x024414) for 1080p60 */
++	{I2C_ADDR_MAIN, 0x08, 0x44, 0},
++	{I2C_ADDR_MAIN, 0x09, 0x14, 0},
++	{I2C_ADDR_MAIN, 0x0A, 0x81, 0},	/* Manual CTS, I2S, MCLK=256x */
++	{I2C_ADDR_MAIN, 0x0B, 0x0E, 0},	/* SPDIF off, internal MCLK */
++	{I2C_ADDR_MAIN, 0x0C, 0x84, 0},	/* Use I2S samp freq, I2S0 enable, I2S fmt */
++	{I2C_ADDR_MAIN, 0x0D, 0x10, 0},	/* Bit width = 16Bits */
++	{I2C_ADDR_MAIN, 0x12, 0x20, 0},	/* Not copyrighted */
++	{I2C_ADDR_MAIN, 0x14, 0x02, 0},	/* Word Length = 16Bits */
++	{I2C_ADDR_MAIN, 0x15, 0x20, 0},	/* Sampling Frequency = 48kHz */
++	{I2C_ADDR_MAIN, 0x44, 0x79, 0},	/* Enable N/CTS, audio samples, InfoFrame */
++	{I2C_ADDR_MAIN, 0x4B, 0x80, 0},	/* Clear AV mute */
+ 	{I2C_ADDR_MAIN, 0x73, 0x01, 0},	/* Channel Count = 2 channels */
++	{I2C_ADDR_MAIN, 0x4A, 0x80, 0},	/* Apply Audio InfoFrame updates */
+ };
+ 
+ static int adv7533_write(struct adv7533 *pdata, u8 offset, u8 reg, u8 val)
+@@ -1666,6 +1679,8 @@ static int adv7533_video_on(void *client, bool on,
+ 
+ 		adv7533_write_array(pdata, adv7533_video_en,
+ 					sizeof(adv7533_video_en));
++		if (pdata->audio && cfg->hdmi_mode)
++			adv7533_write_array(pdata, I2S_cfg, sizeof(I2S_cfg));
+ 	} else {
+ 		adv7533_write_array(pdata, adv7533_video_disable,
+ 				sizeof(adv7533_video_disable));

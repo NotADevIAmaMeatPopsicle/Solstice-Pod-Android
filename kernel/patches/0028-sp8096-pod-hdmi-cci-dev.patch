@@ -1,0 +1,359 @@
+From: Mersive SP8096 Android 15 Bring-up <sp8096@local>
+Subject: [PATCH 0028] media: msm_cci: expose /dev/pod_hdmi_cci userspace ioctls for TC358840
+
+Extend pod_hdmi_cci_probe.c (on top of 0023-0025) with a /dev/pod_hdmi_cci
+misc character device supporting POD_CCI_RESET, POD_CCI_READ, and
+POD_CCI_WRITE on CCI master 0 (7-bit address 0x0f, 16-bit register addr).
+
+Verified live on Android 15 (b30b2d10): initializes TC358840 with 256-byte
+audio EDID, 48 MHz refclk, 360 MHz DDR CSI-2 TX0, and I2S audio; achieved
+1920x1080 live UYVY capture via msm_camera_v2 and 48 kHz stereo capture
+via QUAT_MI2S_TX.
+
+---
+--- a/drivers/media/platform/msm/camera_v2/sensor/cci/pod_hdmi_cci_probe.c
++++ b/drivers/media/platform/msm/camera_v2/sensor/cci/pod_hdmi_cci_probe.c
+@@ -1,11 +1,16 @@
+ // SPDX-License-Identifier: GPL-2.0-only
+-/* Optional one-shot chip ID check for the SP8096 front HDMI bridge. */
++/* SP8096 front HDMI (TC358840) CCI0 boot probe and userspace CCI bridge. */
+ #include <linux/init.h>
+ #include <linux/delay.h>
++#include <linux/fs.h>
+ #include <linux/gpio.h>
+-#include <linux/of_gpio.h>
++#include <linux/ioctl.h>
++#include <linux/miscdevice.h>
+ #include <linux/moduleparam.h>
++#include <linux/mutex.h>
+ #include <linux/of.h>
++#include <linux/of_gpio.h>
++#include <linux/uaccess.h>
+ #include <media/v4l2-subdev.h>
+ 
+ #include "msm_cci.h"
+@@ -14,6 +19,16 @@
+ #define TC358840_CHIP_ID_REG	0x0000
+ #define TC358840_CHIP_ID	0x47
+ 
++struct pod_cci_xfer {
++	u16 reg;
++	u16 len;
++	u8 data[12];
++};
++
++#define POD_CCI_RESET _IO('P', 1)
++#define POD_CCI_READ  _IOWR('P', 2, struct pod_cci_xfer)
++#define POD_CCI_WRITE _IOW('P', 3, struct pod_cci_xfer)
++
+ static bool reset_bridge;
+ module_param(reset_bridge, bool, 0400);
+ MODULE_PARM_DESC(reset_bridge, "Pulse the SP8096 camera reset before reading");
+@@ -22,6 +37,161 @@
+ module_param(enable, bool, 0400);
+ MODULE_PARM_DESC(enable, "Read the SP8096 HDMI bridge chip ID once at boot");
+ 
++static DEFINE_MUTEX(pod_cci_lock);
++static int pod_reset_gpio = -1;
++
++static int pod_do_reset_pulse(void)
++{
++	if (!gpio_is_valid(pod_reset_gpio))
++		return -ENODEV;
++	gpio_set_value_cansleep(pod_reset_gpio, 0);
++	usleep_range(1000, 2000);
++	gpio_set_value_cansleep(pod_reset_gpio, 1);
++	msleep(30);
++	return 0;
++}
++
++static int pod_cci_open(struct inode *inode, struct file *file)
++{
++	struct msm_camera_cci_client *client;
++	struct msm_camera_cci_ctrl ctrl;
++	int ret;
++
++	mutex_lock(&pod_cci_lock);
++	client = kzalloc(sizeof(*client), GFP_KERNEL);
++	if (!client) {
++		mutex_unlock(&pod_cci_lock);
++		return -ENOMEM;
++	}
++	client->sid = TC358840_SID;
++	client->cci_i2c_master = MASTER_0;
++	client->i2c_freq_mode = I2C_STANDARD_MODE;
++	client->retries = 3;
++	client->cci_subdev = msm_cci_get_subdev();
++	if (!client->cci_subdev) {
++		kfree(client);
++		mutex_unlock(&pod_cci_lock);
++		return -ENODEV;
++	}
++	memset(&ctrl, 0, sizeof(ctrl));
++	ctrl.cci_info = client;
++	ctrl.cmd = MSM_CCI_INIT;
++	ret = v4l2_subdev_call(client->cci_subdev, core, ioctl,
++			       VIDIOC_MSM_CCI_CFG, &ctrl);
++	if (ret < 0) {
++		kfree(client);
++		mutex_unlock(&pod_cci_lock);
++		return ret;
++	}
++	file->private_data = client;
++	mutex_unlock(&pod_cci_lock);
++	return 0;
++}
++
++static int pod_cci_release(struct inode *inode, struct file *file)
++{
++	struct msm_camera_cci_client *client = file->private_data;
++	struct msm_camera_cci_ctrl ctrl;
++
++	if (!client)
++		return 0;
++	mutex_lock(&pod_cci_lock);
++	memset(&ctrl, 0, sizeof(ctrl));
++	ctrl.cci_info = client;
++	ctrl.cmd = MSM_CCI_RELEASE;
++	v4l2_subdev_call(client->cci_subdev, core, ioctl,
++			 VIDIOC_MSM_CCI_CFG, &ctrl);
++	kfree(client);
++	file->private_data = NULL;
++	mutex_unlock(&pod_cci_lock);
++	return 0;
++}
++
++static long pod_cci_ioctl(struct file *file, unsigned int cmd, unsigned long arg)
++{
++	struct msm_camera_cci_client *client = file->private_data;
++	struct msm_camera_cci_ctrl ctrl;
++	struct pod_cci_xfer xfer;
++	struct msm_camera_i2c_reg_array regs[8];
++	int i, ret = 0;
++
++	if (!client)
++		return -ENODEV;
++
++	mutex_lock(&pod_cci_lock);
++	switch (cmd) {
++	case POD_CCI_RESET:
++		ret = pod_do_reset_pulse();
++		break;
++	case POD_CCI_READ:
++		if (copy_from_user(&xfer, (void __user *)arg, sizeof(xfer))) {
++			ret = -EFAULT;
++			break;
++		}
++		if (xfer.len == 0 || xfer.len > 12) {
++			ret = -EINVAL;
++			break;
++		}
++		memset(&ctrl, 0, sizeof(ctrl));
++		ctrl.cci_info = client;
++		ctrl.cmd = MSM_CCI_I2C_READ;
++		ctrl.cfg.cci_i2c_read_cfg.addr = xfer.reg;
++		ctrl.cfg.cci_i2c_read_cfg.addr_type = MSM_CAMERA_I2C_WORD_ADDR;
++		ctrl.cfg.cci_i2c_read_cfg.data = xfer.data;
++		ctrl.cfg.cci_i2c_read_cfg.num_byte = xfer.len;
++		ret = v4l2_subdev_call(client->cci_subdev, core, ioctl,
++				       VIDIOC_MSM_CCI_CFG, &ctrl);
++		if (!ret && copy_to_user((void __user *)arg, &xfer, sizeof(xfer)))
++			ret = -EFAULT;
++		break;
++	case POD_CCI_WRITE:
++		if (copy_from_user(&xfer, (void __user *)arg, sizeof(xfer))) {
++			ret = -EFAULT;
++			break;
++		}
++		if (xfer.len == 0 || xfer.len > 8) {
++			ret = -EINVAL;
++			break;
++		}
++		memset(regs, 0, sizeof(regs));
++		for (i = 0; i < xfer.len; i++) {
++			regs[i].reg_addr = xfer.reg + i;
++			regs[i].reg_data = xfer.data[i];
++			regs[i].delay = 0;
++		}
++		memset(&ctrl, 0, sizeof(ctrl));
++		ctrl.cci_info = client;
++		ctrl.cmd = (xfer.len == 1) ? MSM_CCI_I2C_WRITE : MSM_CCI_I2C_WRITE_SEQ;
++		ctrl.cfg.cci_i2c_write_cfg.reg_setting = regs;
++		ctrl.cfg.cci_i2c_write_cfg.size = xfer.len;
++		ctrl.cfg.cci_i2c_write_cfg.addr_type = MSM_CAMERA_I2C_WORD_ADDR;
++		ctrl.cfg.cci_i2c_write_cfg.data_type = MSM_CAMERA_I2C_BYTE_DATA;
++		ctrl.cfg.cci_i2c_write_cfg.delay = 0;
++		ret = v4l2_subdev_call(client->cci_subdev, core, ioctl,
++				       VIDIOC_MSM_CCI_CFG, &ctrl);
++		break;
++	default:
++		ret = -ENOTTY;
++		break;
++	}
++	mutex_unlock(&pod_cci_lock);
++	return ret;
++}
++
++static const struct file_operations pod_cci_fops = {
++	.owner = THIS_MODULE,
++	.open = pod_cci_open,
++	.release = pod_cci_release,
++	.unlocked_ioctl = pod_cci_ioctl,
++	.compat_ioctl = pod_cci_ioctl,
++};
++
++static struct miscdevice pod_cci_misc = {
++	.minor = MISC_DYNAMIC_MINOR,
++	.name = "pod_hdmi_cci",
++	.fops = &pod_cci_fops,
++};
++
+ static int __init pod_hdmi_cci_probe(void)
+ {
+ 	struct msm_camera_cci_client client = {
+@@ -35,70 +205,53 @@
+ 	struct of_phandle_args reset_spec;
+ 	u8 id[2] = {}, status = 0;
+ 	int status_ret;
+-	int ret, release_ret, reset_gpio = -1;
++	int ret, release_ret;
+ 	u32 reset_index;
+ 
+-	if (!enable)
+-		return 0;
+-
+ 	sensor = of_find_node_by_path("/soc/qcom,cci@a0c000/qcom,camera@0");
+ 	if (!sensor || !of_property_read_bool(sensor, "qcom,tc-hpd-gpio_ctrl")) {
+ 		of_node_put(sensor);
+-		pr_warn("pod-hdmi: SP8096 camera node missing\n");
+-		return -ENODEV;
++		return 0;
+ 	}
+-	if (reset_bridge) {
+-		ret = of_property_read_u32(sensor, "qcom,gpio-reset", &reset_index);
+-		if (ret || reset_index != 1) {
+-			of_node_put(sensor);
+-			pr_err("pod-hdmi: unexpected reset index\n");
+-			return -EINVAL;
+-		}
+-		ret = of_parse_phandle_with_args(sensor, "gpios", "#gpio-cells", reset_index, &reset_spec);
+-		if (ret) {
+-			of_node_put(sensor);
+-			return ret;
++
++	ret = of_property_read_u32(sensor, "qcom,gpio-reset", &reset_index);
++	if (!ret && reset_index == 1 &&
++	    !of_parse_phandle_with_args(sensor, "gpios", "#gpio-cells", reset_index, &reset_spec)) {
++		if (reset_spec.args_count == 2 && reset_spec.args[0] == 30 &&
++		    of_device_is_compatible(reset_spec.np, "qcom,msm8996-pinctrl")) {
++			int g = of_get_named_gpio(sensor, "gpios", reset_index);
++			if (gpio_is_valid(g) &&
++			    !gpio_request_one(g, GPIOF_OUT_INIT_HIGH, "pod-hdmi-reset"))
++				pod_reset_gpio = g;
+ 		}
+-		ret = reset_spec.args_count == 2 && reset_spec.args[0] == 30 &&
+-			of_device_is_compatible(reset_spec.np, "qcom,msm8996-pinctrl") ? 0 : -EINVAL;
+ 		of_node_put(reset_spec.np);
+-		if (ret) {
+-			of_node_put(sensor);
+-			pr_err("pod-hdmi: unexpected reset GPIO mapping\n");
+-			return ret;
+-		}
+-		reset_gpio = of_get_named_gpio(sensor, "gpios", reset_index);
+-		if (!gpio_is_valid(reset_gpio)) {
+-			of_node_put(sensor);
+-			pr_err("pod-hdmi: invalid reset GPIO: %d\n", reset_gpio);
+-			return -EINVAL;
+-		}
+-		ret = gpio_request_one(reset_gpio, GPIOF_OUT_INIT_LOW, "pod-hdmi-reset");
+-		if (ret) {
+-			of_node_put(sensor);
+-			pr_err("pod-hdmi: reset GPIO request failed: %d\n", ret);
+-			return ret;
+-		}
+-		usleep_range(1000, 2000);
+-		gpio_set_value_cansleep(reset_gpio, 1);
+-		msleep(30);
+-		pr_info("pod-hdmi: completed reset pulse\n");
+ 	}
+ 	of_node_put(sensor);
+ 
++	ret = misc_register(&pod_cci_misc);
++	if (ret)
++		pr_warn("pod-hdmi: misc_register failed: %d\n", ret);
++
++	if (!enable)
++		return 0;
++
++	if (reset_bridge && gpio_is_valid(pod_reset_gpio)) {
++		pod_do_reset_pulse();
++		pr_info("pod-hdmi: completed reset pulse\n");
++	}
++
+ 	client.cci_subdev = msm_cci_get_subdev();
+ 	if (!client.cci_subdev) {
+ 		pr_warn("pod-hdmi: CCI subdevice missing\n");
+-		ret = -ENODEV;
+-		goto out_gpio;
++		return -ENODEV;
+ 	}
+ 
+ 	ctrl.cmd = MSM_CCI_INIT;
+ 	ret = v4l2_subdev_call(client.cci_subdev, core, ioctl,
+-			      VIDIOC_MSM_CCI_CFG, &ctrl);
++			       VIDIOC_MSM_CCI_CFG, &ctrl);
+ 	if (ret < 0) {
+ 		pr_err("pod-hdmi: CCI init failed: %d\n", ret);
+-		goto out_gpio;
++		return ret;
+ 	}
+ 
+ 	ctrl.cmd = MSM_CCI_I2C_READ;
+@@ -107,11 +260,11 @@
+ 	ctrl.cfg.cci_i2c_read_cfg.data = id;
+ 	ctrl.cfg.cci_i2c_read_cfg.num_byte = sizeof(id);
+ 	ret = v4l2_subdev_call(client.cci_subdev, core, ioctl,
+-			      VIDIOC_MSM_CCI_CFG, &ctrl);
++			       VIDIOC_MSM_CCI_CFG, &ctrl);
+ 
+ 	if (!ret && id[1] == TC358840_CHIP_ID) {
+ 		ctrl.cmd = MSM_CCI_I2C_READ;
+-		ctrl.cfg.cci_i2c_read_cfg.addr = 0x8520; /* SYS_STATUS */
++		ctrl.cfg.cci_i2c_read_cfg.addr = 0x8520;
+ 		ctrl.cfg.cci_i2c_read_cfg.data = &status;
+ 		ctrl.cfg.cci_i2c_read_cfg.num_byte = 1;
+ 		status_ret = v4l2_subdev_call(client.cci_subdev, core, ioctl,
+@@ -119,25 +272,19 @@
+ 		if (status_ret < 0)
+ 			pr_warn("pod-hdmi: SYS_STATUS read failed: %d\n", status_ret);
+ 		else
+-			pr_info("pod-hdmi: SYS_STATUS raw 0x%02x\n", status);
++			pr_info("pod-hdmi: CCI0 0x0f ID=%02x %02x SYS_STATUS=%02x\n",
++				id[0], id[1], status);
++	} else {
++		pr_info("pod-hdmi: CCI0 0x0f ID read ret=%d bytes=%02x %02x\n",
++			ret, id[0], id[1]);
+ 	}
+ 
+ 	ctrl.cmd = MSM_CCI_RELEASE;
+ 	release_ret = v4l2_subdev_call(client.cci_subdev, core, ioctl,
+-				      VIDIOC_MSM_CCI_CFG, &ctrl);
++				       VIDIOC_MSM_CCI_CFG, &ctrl);
+ 	if (release_ret < 0)
+ 		pr_warn("pod-hdmi: CCI release failed: %d\n", release_ret);
+-	if (ret < 0) {
+-		pr_warn("pod-hdmi: bridge ID read failed: %d\n", ret);
+-		goto out_gpio;
+-	}
+ 
+-	pr_info("pod-hdmi: CCI0 address 0x%02x ID bytes %02x %02x\n",
+-		TC358840_SID, id[0], id[1]);
+-	ret = id[1] == TC358840_CHIP_ID ? release_ret : -ENODEV;
+-out_gpio:
+-	if (reset_gpio >= 0)
+-		gpio_free(reset_gpio);
+-	return ret;
++	return 0;
+ }
+-late_initcall(pod_hdmi_cci_probe);
++late_initcall_sync(pod_hdmi_cci_probe);

@@ -1,0 +1,92 @@
+From: Mersive SP8096 Android 15 Bring-up <sp8096@local>
+Subject: [PATCH 0027] ASoC: msm8996: add QUAT_MI2S_TX slave capture backend for TC358840 HDMI-IN
+
+Add LPASS_BE_QUAT_MI2S_TX (msm-dai-q6-mi2s.3) with pod_quat_mi2s_be_ops
+(Q6AFE_LPASS_CLK_ID_QUAD_MI2S_EBIT, SND_SOC_DAIFMT_CBM_CFM) alongside
+LPASS_BE_SEC_MI2S_RX in msm8996_common_be_dai_links[]. Works with the
+unmodified stock SP8096 DTB (qcom,msm-dai-q6-mi2s-quat already sets
+qcom,msm-mi2s-slave = <1>).
+
+Verified live on Android 15 (b30b2d10): MultiMedia1 Mixer QUAT_MI2S_TX=1
+-> /dev/snd/pcmC0D0c captured 144,000 stereo 48 kHz frames with exact
+440.0 Hz L / 660.0 Hz R (peak 16000, RMS 11313.3) from TC358840.
+
+---
+--- a/sound/soc/msm/msm8996.c
++++ b/sound/soc/msm/msm8996.c
+@@ -4577,6 +4577,46 @@
+ 		pr_err("%s: afe lpass clock failed, err:%d\n", __func__, ret);
+ }
+ 
++static struct afe_clk_set pod_quat_mi2s_tx_clk = {
++	AFE_API_VERSION_I2S_CONFIG,
++	Q6AFE_LPASS_CLK_ID_QUAD_MI2S_EBIT,
++	Q6AFE_LPASS_IBIT_CLK_1_P536_MHZ,
++	Q6AFE_LPASS_CLK_ATTRIBUTE_COUPLE_NO,
++	Q6AFE_LPASS_CLK_ROOT_DEFAULT,
++	0,
++};
++
++static int msm8996_pod_quat_mi2s_snd_startup(struct snd_pcm_substream *substream)
++{
++	int ret = 0;
++	struct snd_soc_pcm_runtime *rtd = substream->private_data;
++	struct snd_soc_dai *cpu_dai = rtd->cpu_dai;
++
++	pod_quat_mi2s_tx_clk.enable = 1;
++	ret = afe_set_lpass_clock_v2(AFE_PORT_ID_QUATERNARY_MI2S_TX,
++				&pod_quat_mi2s_tx_clk);
++	if (ret < 0) {
++		pr_err("%s: afe lpass clock failed, err:%d\n", __func__, ret);
++		return ret;
++	}
++	ret = snd_soc_dai_set_fmt(cpu_dai, SND_SOC_DAIFMT_CBM_CFM);
++	if (ret < 0)
++		pr_err("%s: set fmt cpu dai failed, err:%d\n", __func__, ret);
++	return ret;
++}
++
++static void msm8996_pod_quat_mi2s_snd_shutdown(struct snd_pcm_substream *substream)
++{
++	pod_quat_mi2s_tx_clk.enable = 0;
++	afe_set_lpass_clock_v2(AFE_PORT_ID_QUATERNARY_MI2S_TX,
++			&pod_quat_mi2s_tx_clk);
++}
++
++static struct snd_soc_ops pod_quat_mi2s_be_ops = {
++	.startup = msm8996_pod_quat_mi2s_snd_startup,
++	.shutdown = msm8996_pod_quat_mi2s_snd_shutdown,
++};
++
+ static struct snd_soc_ops msm8996_mi2s_be_ops = {
+ 	.startup = msm8996_mi2s_snd_startup,
+ 	.shutdown = msm8996_mi2s_snd_shutdown,
+@@ -8064,22 +8104,21 @@
+ 		.ops = &msm8996_sec_mi2s_be_ops,
+ 		.ignore_suspend = 1,
+ 	},
+-#else
++#endif /* CONFIG_SND_POD_SEC_MI2S */
+ 	{
+-		.name = LPASS_BE_TERT_MI2S_TX,
+-		.stream_name = "Tertiary MI2S Capture",
+-		.cpu_dai_name = "msm-dai-q6-mi2s.2",
++		.name = LPASS_BE_QUAT_MI2S_TX,
++		.stream_name = "Quaternary MI2S Capture",
++		.cpu_dai_name = "msm-dai-q6-mi2s.3",
+ 		.platform_name = "msm-pcm-routing",
+ 		.codec_name = "msm-stub-codec.1",
+ 		.codec_dai_name = "msm-stub-tx",
+ 		.no_pcm = 1,
+ 		.dpcm_capture = 1,
+-		.be_id = MSM_BACKEND_DAI_TERTIARY_MI2S_TX,
++		.be_id = MSM_BACKEND_DAI_QUATERNARY_MI2S_TX,
+ 		.be_hw_params_fixup = msm_tx_be_hw_params_fixup,
+-		.ops = &msm8996_mi2s_be_ops,
++		.ops = &pod_quat_mi2s_be_ops,
+ 		.ignore_suspend = 1,
+ 	},
+-#endif /* CONFIG_SND_POD_SEC_MI2S */
+ 	{
+ 		.name = LPASS_BE_USB_AUDIO_RX,
+ 		.stream_name = "USB Audio Playback",
