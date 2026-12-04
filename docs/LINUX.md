@@ -11,7 +11,7 @@ Alongside Android 15 TV, the **Mersive Solstice Pod Gen3 (`SP8096` / `APQ8096`)*
 
 ## Download Prebuilt Images (`linux-v0.1.1`)
 
-Grab the prebuilt images and `SHA256SUMS.txt` from **[Release `linux-v0.1.1`](https://github.com/NotADevIAmaMeatPopsicle/Solstice-Pod-TV/releases/tag/linux-v0.1.1)** and flash or RAM-boot them with **[Pod Patcher v0.2.1+](https://github.com/NotADevIAmaMeatPopsicle/Pod-Patcher/releases/latest)**:
+Grab the prebuilt images and `SHA256SUMS.txt` from **[Release `linux-v0.1.1`](https://github.com/NotADevIAmaMeatPopsicle/Solstice-Pod-Android/releases/tag/linux-v0.1.1)** and flash or RAM-boot them with **[Pod Patcher v0.2.1+](https://github.com/NotADevIAmaMeatPopsicle/Pod-Patcher/releases/latest)**:
 
 - **`pod-linux612-boot-signed.img`** (`23.6 MiB`) — Shared AOSP-signed Mainline Linux `6.12.22` LTS kernel + DTB + self-syncing `switch_root` initramfs.
 - **`pod-linux612-desktop-rootfs.simg`** (`1.47 GiB` sparse / `2900 MiB` ext4) — Debian 12 XFCE4 Desktop; sized to fit cleanly inside SP8096's `3072 MiB` eMMC `system` partition.

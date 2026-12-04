@@ -7,7 +7,7 @@ LPASS_BE_SEC_MI2S_RX in msm8996_common_be_dai_links[]. Works with the
 unmodified stock SP8096 DTB (qcom,msm-dai-q6-mi2s-quat already sets
 qcom,msm-mi2s-slave = <1>).
 
-Verified live on Android 15 (b30b2d10): MultiMedia1 Mixer QUAT_MI2S_TX=1
+Verified live on SP8096 Android 15: MultiMedia1 Mixer QUAT_MI2S_TX=1
 -> /dev/snd/pcmC0D0c captured 144,000 stereo 48 kHz frames with exact
 440.0 Hz L / 660.0 Hz R (peak 16000, RMS 11313.3) from TC358840.
 

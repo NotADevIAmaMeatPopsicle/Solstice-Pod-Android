@@ -5,7 +5,7 @@ Extend pod_hdmi_cci_probe.c (on top of 0023-0025) with a /dev/pod_hdmi_cci
 misc character device supporting POD_CCI_RESET, POD_CCI_READ, and
 POD_CCI_WRITE on CCI master 0 (7-bit address 0x0f, 16-bit register addr).
 
-Verified live on Android 15 (b30b2d10): initializes TC358840 with 256-byte
+Verified live on SP8096 Android 15: initializes TC358840 with 256-byte
 audio EDID, 48 MHz refclk, 360 MHz DDR CSI-2 TX0, and I2S audio; achieved
 1920x1080 live UYVY capture via msm_camera_v2 and 48 kHz stereo capture
 via QUAT_MI2S_TX.

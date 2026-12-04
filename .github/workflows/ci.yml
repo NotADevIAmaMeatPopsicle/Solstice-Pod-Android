@@ -7,6 +7,28 @@ on:
     branches: [main]
 
 jobs:
+  dco:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout PR history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Verify DCO Signed-off-by on PR commits
+        run: |
+          BASE="${{ github.event.pull_request.base.sha }}"
+          HEAD="${{ github.event.pull_request.head.sha }}"
+          BAD=0
+          for c in $(git rev-list "$BASE..$HEAD"); do
+            if ! git log -1 --format=%B "$c" | grep -qE '^Signed-off-by: .+ <.+@.+>$'; then
+              echo "Missing DCO Signed-off-by trailer in commit $c"
+              BAD=1
+            fi
+          done
+          exit "$BAD"
+
   lint-and-audit:
     runs-on: ubuntu-latest
     steps:

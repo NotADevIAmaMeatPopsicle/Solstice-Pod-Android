@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>5-Pod ARM64 Cluster: Mersive Solstice Pod Gen3 (SP8096) on Mainline Linux 6.12</title>
+  <meta name="description" content="Five reclaimed Mersive Solstice Pod Gen3 (SP8096) units running Mainline Linux 6.12.22 LTS as a 20-core, 18.2 GiB RAM PoE+ cluster with Docker Swarm, Portainer CE, OpenMPI, and llama.cpp GGML_RPC.">
+  <style>
+    :root {
+      --bg: #f7f4ee;
+      --surface: #ffffff;
+      --surface-soft: #f0ebe1;
+      --ink: #1d231f;
+      --muted: #525d55;
+      --border: #ddd6c8;
+      --accent: #2f6f55;
+      --accent-soft: #e3efe9;
+      --blue: #2b5f8a;
+      --amber: #a35d14;
+      --amber-soft: #f8ecd9;
+      --code-bg: #1e2421;
+      --code-ink: #e8efe9;
+      --radius: 12px;
+      --shadow: 0 8px 28px rgba(29, 35, 31, 0.06);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.62;
+    }
+    a { color: var(--blue); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 0 22px; }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(247, 244, 238, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 0;
+      flex-wrap: wrap;
+    }
+    .brand {
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+      text-decoration: none;
+    }
+    .brand:hover { text-decoration: none; }
+    .brand span { color: var(--accent); }
+    .nav-links {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-size: 0.9rem;
+      align-items: center;
+    }
+    .nav-links a { color: var(--muted); font-weight: 500; padding: 3px 0; border-bottom: 2px solid transparent; }
+    .nav-links a:hover { color: var(--accent); text-decoration: none; }
+    .nav-links a.active { color: var(--accent); font-weight: 700; border-bottom-color: var(--accent); }
+
+    .hero {
+      padding: 44px 0 32px;
+      display: grid;
+      grid-template-columns: 1.2fr 0.95fr;
+      gap: 32px;
+      align-items: center;
+    }
+    @media (max-width: 780px) {
+      .hero { grid-template-columns: 1fr; padding-top: 28px; }
+    }
+    h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.95rem, 4vw, 2.65rem);
+      line-height: 1.12;
+      letter-spacing: -0.025em;
+    }
+    .subtitle {
+      font-size: 1.1rem;
+      color: var(--muted);
+      margin: 0 0 18px;
+    }
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    .pill {
+      display: inline-block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink);
+    }
+    .pill.green { background: var(--accent-soft); border-color: #c3ddd0; color: #1f4f3c; }
+    .pill.amber { background: var(--amber-soft); border-color: #e6caa0; color: #7a440d; }
+
+    .hero-card, figure.photo {
+      margin: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      box-shadow: var(--shadow);
+    }
+    .hero-card img, figure.photo img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 8px;
+      background: #141816;
+    }
+    figcaption {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 9px;
+      line-height: 1.45;
+    }
+
+    section {
+      padding: 28px 0;
+      border-top: 1px solid var(--border);
+    }
+    h2 {
+      margin: 0 0 12px;
+      font-size: 1.55rem;
+      letter-spacing: -0.02em;
+    }
+    h3 {
+      margin: 22px 0 8px;
+      font-size: 1.12rem;
+      letter-spacing: -0.01em;
+    }
+    p { margin: 0 0 14px; }
+    ul { margin: 0 0 16px; padding-left: 20px; }
+    li { margin-bottom: 6px; }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin: 18px 0 6px;
+    }
+    @media (max-width: 780px) {
+      .metrics { grid-template-columns: repeat(2, 1fr); }
+    }
+    .metric {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+    .metric .val {
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: var(--accent);
+      line-height: 1.15;
+    }
+    .metric .lbl {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin: 18px 0;
+    }
+    @media (max-width: 760px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin: 16px 0;
+      font-size: 0.92rem;
+      box-shadow: var(--shadow);
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      background: var(--surface-soft);
+      font-weight: 700;
+      font-size: 0.84rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--muted);
+    }
+    tr:last-child td { border-bottom: none; }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .badge.ok { background: var(--accent-soft); color: #1f4f3c; }
+    .badge.wip { background: var(--amber-soft); color: #7a440d; }
+
+    .callout {
+      background: var(--surface-soft);
+      border-left: 4px solid var(--accent);
+      padding: 14px 16px;
+      border-radius: 0 var(--radius) var(--radius) 0;
+      margin: 18px 0;
+      font-size: 0.94rem;
+    }
+    .callout.warn {
+      background: var(--amber-soft);
+      border-left-color: var(--amber);
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.88em;
+      background: var(--surface-soft);
+      padding: 1px 5px;
+      border-radius: 5px;
+    }
+    pre {
+      background: var(--code-bg);
+      color: var(--code-ink);
+      padding: 14px 16px;
+      border-radius: var(--radius);
+      overflow-x: auto;
+      font-size: 0.86rem;
+      line-height: 1.5;
+    }
+    pre code { background: none; padding: 0; color: inherit; }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 26px 0 42px;
+      color: var(--muted);
+      font-size: 0.88rem;
+      margin-top: 24px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap nav">
+      <a class="brand" href="index.html">Solstice Pod <span>Cluster</span></a>
+      <nav class="nav-links">
+        <a href="index.html">Overview</a>
+        <a href="software.html">Software &amp; UI</a>
+        <a href="cluster.html" class="active">5-Pod Cluster</a>
+        <a href="#specs">Specs</a>
+        <a href="#captures">Captures</a>
+        <a href="#benchmarks">Benchmarks</a>
+        <a href="https://github.com/NotADevIAmaMeatPopsicle/Solstice-Pod-Linux">Linux Repo</a>
+        <a href="https://github.com/NotADevIAmaMeatPopsicle/Solstice-Pod-Android">Android Repo</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="hero">
+      <div>
+        <h1>5-Pod SP8096 Linux Cluster</h1>
+        <p class="subtitle">Five reclaimed Mersive Solstice Pod Gen3 (<code>SP8096</code>) appliances running native bare-metal Mainline Linux <code>6.12.22</code> LTS over PoE+ Gigabit Ethernet — tested with Docker Swarm, Portainer CE, OpenMPI, and <code>llama.cpp</code> GGML_RPC.</p>
+        <div class="pills">
+          <span class="pill green">20× ARM64 Kryo Cores</span>
+          <span class="pill green">18.2 GiB Pooled RAM</span>
+          <span class="pill">~151 GiB Free Storage</span>
+          <span class="pill">Docker Swarm 29.10.1</span>
+          <span class="pill amber">729.6 MHz OPP Cap</span>
+        </div>
+        <p>Every Pod boots <strong>100% natively into Mainline Linux 6.12.22 LTS</strong> directly from Qualcomm's LK bootloader with zero Android runtime or virtualization overhead. Four Pods run off PoE+ (802.3at) and the fifth runs off 12 V DC, all linked across a single Gigabit Ethernet switch with pinned persistent MAC addresses.</p>
+      </div>
+      <figure class="hero-card">
+        <img src="images/cluster-bench-5pods.jpg" alt="Five numbered Mersive Solstice Pod Gen3 SP8096 units (#1 through #5) arranged on a black ESD bench mat">
+        <figcaption>Five reclaimed <code>SP8096</code> Pods (<code>#1</code>–<code>#5</code>) on the test bench. Pod <code>#1</code> hosts the Swarm manager and 119 GiB USB 3.0 rootfs; Pods <code>#2</code>–<code>#5</code> cold-boot Debian 12 Server directly from internal eMMC.</figcaption>
+      </figure>
+    </div>
+
+    <div class="metrics">
+      <div class="metric">
+        <div class="val">4.02×</div>
+        <div class="lbl">4-Pod OpenMPI speedup (25M primes: 4.55 s → 1.13 s)</div>
+      </div>
+      <div class="metric">
+        <div class="val">3 / 3 / 3 / 3 / 3</div>
+        <div class="lbl">Swarm <code>mode=ingress</code> round-robin across 5 Pods</div>
+      </div>
+      <div class="metric">
+        <div class="val">4,460 MiB</div>
+        <div class="lbl">Qwen2.5-7B sharded across 5 Pods (&gt; 3.6 GiB single-Pod limit)</div>
+      </div>
+      <div class="metric">
+        <div class="val">41–54 °C</div>
+        <div class="lbl">Measured post-load SoC temperatures across all 5 units</div>
+      </div>
+    </div>
+
+    <section id="specs">
+      <h2>Hardware &amp; Cluster Specifications</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Subsystem</th>
+            <th>Per SP8096 Pod</th>
+            <th>5-Pod Cluster Combined</th>
+            <th>Notes &amp; Verified Limits</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>SoC / CPU</strong></td>
+            <td>Qualcomm <code>APQ8096</code> (4× Kryo ARMv8.0-A)</td>
+            <td><strong>20 ARM64 cores</strong></td>
+            <td>Capped at <code>729.6 MHz</code> in DTB until upstream <code>qcom,cpr3-msm8996-hmss-regulator</code> lands.</td>
+          </tr>
+          <tr>
+            <td><strong>Memory</strong></td>
+            <td>4 GB LPDDR4 (<code>3,636 MiB</code> usable)</td>
+            <td><strong>18.2 GiB usable RAM</strong></td>
+            <td><code>14,544 MiB</code> exposed via 4× <code>ggml-rpc-server</code> workers + <code>3,636 MiB</code> manager.</td>
+          </tr>
+          <tr>
+            <td><strong>Kernel / OS</strong></td>
+            <td>Mainline Linux <code>6.12.22</code> LTS · Debian 12</td>
+            <td>Uniform <code>6.12.22-dirty</code></td>
+            <td>Native bare-metal LK boot; <code>iptables-legacy</code>, <code>vxlan</code>, <code>xt_REDIRECT</code>, <code>ip_vs</code> (<code>NFCT</code>/<code>TCP</code>/<code>UDP</code>).</td>
+          </tr>
+          <tr>
+            <td><strong>Storage</strong></td>
+            <td>14.7 GiB internal eMMC + 2× rear USB 3.0</td>
+            <td><strong>~151 GiB free</strong></td>
+            <td>Manager: 119 GiB USB 3.0 root (<code>99–104 GiB</code> free). Workers <code>#2</code>–<code>#5</code>: <code>3 GiB /</code> + <code>7 GiB /var/lib/docker</code> + <code>4 GiB /data</code>.</td>
+          </tr>
+          <tr>
+            <td><strong>Networking</strong></td>
+            <td>Atheros <code>AR8151</code> GbE (<code>atl1c</code>) + PoE+</td>
+            <td><strong>5× 1 Gbps wired fabric</strong></td>
+            <td>Blank EEPROM MAC collision solved with per-node <code>10-enP2p1s0.link</code> + <code>nmcli</code> pinned MACs.</td>
+          </tr>
+          <tr>
+            <td><strong>USB 3.0 Host</strong></td>
+            <td>2× rear USB-A (Microchip <code>USB5742</code>/<code>2742</code>)</td>
+            <td>10× SuperSpeed ports</td>
+            <td>Verified live on Desktop and Server builds (<code>USB_STORAGE</code>, <code>r8152</code>, USB-serial, HID). Front USB-C is device-only (<code>g_serial</code>).</td>
+          </tr>
+          <tr>
+            <td><strong>Power &amp; Thermal</strong></td>
+            <td>6–10 W typical (802.3at PoE+ or 12 V DC)</td>
+            <td>~30–50 W typical</td>
+            <td>Measured <code>41.0–54.1 °C</code> post-load. Mersive guidance: never stack Pods directly on top of one another.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>Native eMMC vs. USB 3.0 Storage Tradeoffs</h3>
+      <p>CPU, RAM, and Gigabit Ethernet performance are identical across all three layouts — the choice only affects local storage capacity and rollback convenience:</p>
+      <ul>
+        <li><strong>Internal eMMC <code>system</code> only (<code>3 GiB</code>):</strong> Zero external hardware and leaves Android's <code>userdata</code> untouched, leaving ~<code>1.7 GiB</code> free on <code>/</code>.</li>
+        <li><strong>Internal eMMC unlocked (used on workers <code>#2</code>–<code>#5</code>):</strong> Formatting unused <code>PARTLABEL=userdata</code> (<code>7 GiB</code> → <code>/var/lib/docker</code>) and <code>PARTLABEL=sti</code> (<code>4 GiB</code> → <code>/data</code>) increases free eMMC <strong>6.9×</strong> to <strong><code>11.8 GiB</code> free per worker</strong> without editing partition tables or touching factory partitions (<code>persist</code>, <code>modem</code>, <code>bt_firmware</code>).</li>
+        <li><strong>Rear USB 3.0 rootfs (used on manager <code>#1</code>):</strong> Uses <code>LABEL=SP8096_ROOT</code> on external USB storage for 64–256+ GiB (ideal for desktop GUI, build tools, and GGUF model files).</li>
+      </ul>
+    </section>
+
+    <section id="captures">
+      <h2>Architecture, Live Terminal &amp; Desktop Captures</h2>
+
+      <figure class="photo" style="margin-bottom: 18px;">
+        <img src="images/cluster-architecture.png" alt="SP8096 5-Pod Mainline Linux 6.12 cluster architecture diagram showing PoE+ switch, manager Pod #1, workers #2 to #5, Docker Swarm, OpenMPI, and llama.cpp GGML_RPC">
+        <figcaption>5-Pod network and software stack: PoE+ Gigabit Ethernet fabric carrying Docker Swarm VXLAN/IPVS ingress, OpenMPI TCP ranks, and <code>llama.cpp</code> <code>GGML_RPC</code> tensor shards.</figcaption>
+      </figure>
+
+      <figure class="photo" style="margin-bottom: 18px;">
+        <img src="images/cluster-live-terminal.png" alt="Sanitized live terminal snapshot showing 5 Ready Docker Swarm nodes, 5/5 Portainer agents, 4 llama.cpp RPC devices, and per-node RAM, storage, and temperatures">
+        <figcaption>Live sanitized readout from manager <code>sp8096-desktop</code> (documentation RFC 5737 IPs substituted): 5/5 Swarm nodes <code>Ready</code>, 5/5 Portainer agents + Portainer CE UI, 4× <code>3,636 MiB</code> <code>GGML_RPC</code> workers, unlocked worker storage, and live temperatures.</figcaption>
+      </figure>
+
+      <div class="grid-2">
+        <figure class="photo">
+          <img src="images/linux-desktop-hw.png" alt="Pod #1 running Debian 12 XFCE desktop on Mainline Linux 6.12.22 LTS with Adreno 530 acceleration">
+          <figcaption>Manager Pod <code>#1</code> (<code>sp8096-desktop</code>) running Debian 12 XFCE on Mainline Linux <code>6.12.22</code> LTS with hardware-accelerated Adreno 530 (<code>FD530</code>), dual HDMI, and ADSP audio.</figcaption>
+        </figure>
+        <figure class="photo">
+          <img src="images/pod-patcher-install.png" alt="Pod Patcher cross-platform Rust flashing utility for SP8096 Android 15 and Linux 6.12">
+          <figcaption>Flashing &amp; recovery workflow via <a href="https://github.com/NotADevIAmaMeatPopsicle/Pod-Patcher">Pod Patcher</a> (plus CLI worker scripts), touching only <code>boot</code> and <code>system</code> while preserving factory calibration partitions.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="benchmarks">
+      <h2>Verified Tests &amp; Benchmarks</h2>
+
+      <figure class="photo" style="margin-bottom: 18px;">
+        <img src="images/cluster-benchmarks.png" alt="Four-panel chart showing OpenMPI 4.02x and 3.86x scaling, Qwen2.5-7B 4460 MiB RAM split across 5 Pods, worker eMMC unlock to 11.8 GiB, and Swarm ingress round-robin plus CPU temperatures">
+        <figcaption>Measured hardware test results across all five physical <code>SP8096</code> Pods on Mainline Linux <code>6.12.22</code> LTS.</figcaption>
+      </figure>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Workload / Test</th>
+            <th>Status</th>
+            <th>Configuration</th>
+            <th>Measured Result</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>OpenMPI 4.1.4 (25M primes)</strong></td>
+            <td><span class="badge ok">Verified</span></td>
+            <td>1 Pod (4c) → 2 Pods (8c) → 4 Pods (16c), exact <code>1,565,927</code> primes</td>
+            <td><code>4.549 s</code> → <code>2.235 s</code> (<strong>2.04×</strong>) → <code>1.132 s</code> (<strong>4.02×</strong>)</td>
+          </tr>
+          <tr>
+            <td><strong>OpenMPI 4.1.4 (50M primes)</strong></td>
+            <td><span class="badge ok">Verified</span></td>
+            <td>1 Pod (4c) → 5 Pods (20c, manager also running XFCE + OpenPod), exact <code>3,001,134</code> primes</td>
+            <td><code>12.064 s</code> → <code>3.125 s</code> (<strong>3.86×</strong>); temps <code>41.0–54.1 °C</code></td>
+          </tr>
+          <tr>
+            <td><strong>Docker Swarm <code>mode=ingress</code></strong></td>
+            <td><span class="badge ok">Verified</span></td>
+            <td>Global 5-Pod service (<code>-p 8088:80</code>) with <code>xt_REDIRECT</code> + <code>IP_VS_NFCT/TCP/UDP</code></td>
+            <td>15 requests to 1 IP hit <strong>3 / 3 / 3 / 3 / 3</strong> across all 5 containers</td>
+          </tr>
+          <tr>
+            <td><strong>Portainer CE + Swarm Agents</strong></td>
+            <td><span class="badge ok">Verified</span></td>
+            <td><code>portainer/agent:latest</code> (5/5 global) + <code>portainer/portainer-ce:latest</code> (manager <code>:9000</code>/<code>:9443</code>)</td>
+            <td><code>HTTP 200</code> verified via Swarm ingress from both manager and worker IPs</td>
+          </tr>
+          <tr>
+            <td><strong><code>llama.cpp</code> GGML_RPC (0.5B)</strong></td>
+            <td><span class="badge ok">Verified</span></td>
+            <td><code>Qwen2.5-0.5B-Instruct Q4_K_M</code> (<code>469 MiB</code>) across Pod <code>#1</code> + <code>RPC0</code>–<code>RPC3</code></td>
+            <td>Coherent English output at <strong><code>6.61 tok/s</code></strong> prompt / <strong><code>4.47 tok/s</code></strong> eval (local baseline: <code>10.07</code> / <code>6.79 tok/s</code>)</td>
+          </tr>
+          <tr>
+            <td><strong><code>llama.cpp</code> GGML_RPC (7B)</strong></td>
+            <td><span class="badge wip">Partial</span></td>
+            <td><code>Qwen2.5-7B-Instruct Q4_K_M</code> (<code>4.47 GiB</code> — exceeds any single 3.6 GiB Pod) across 5 Pods</td>
+            <td><strong>29/29 layers (<code>4,460 MiB</code>)</strong> sharded cleanly (<code>292 / 1,086 / 910 / 910 / 1,262 MiB</code>, <code>0.46 / 0.35 tok/s</code>, <code>45–53 °C</code>, zero OOM). Offloading untied <code>output.weight</code> to <code>RPC3</code> (<code>-ngl 29</code>) garbled output tokens; next test is <code>-ngl 28</code> keeping <code>output.weight</code> on local CPU.</td>
+          </tr>
+          <tr>
+            <td><strong>Worker eMMC Storage Unlock</strong></td>
+            <td><span class="badge ok">Verified</span></td>
+            <td><code>userdata</code> (<code>7 GiB</code> → <code>/var/lib/docker</code>) + <code>sti</code> (<code>4 GiB</code> → <code>/data</code>) on Pods <code>#2</code>–<code>#5</code></td>
+            <td>Free worker storage increased from <code>1.7 GiB</code> to <strong><code>11.8 GiB</code></strong> per node (persisted in <code>/etc/fstab</code>)</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="findings">
+      <h2>Key Engineering Findings Solved During Bring-Up</h2>
+      <div class="callout">
+        <strong>1. Blank <code>AR8151</code> EEPROM MAC Collision:</strong> On mainline Linux 6.12, multiple <code>SP8096</code> units booted with the identical default Ethernet MAC (and shared <code>/etc/machine-id</code> when imaged from the same <code>rootfs.simg</code>), causing simultaneous DHCP collisions. Persisting unique per-node MACs via <code>/etc/systemd/network/10-enP2p1s0.link</code>, regenerating <code>/etc/machine-id</code> and SSH host keys, and setting NetworkManager <code>ipv4.dhcp-client-id mac</code> resolved this permanently across cold reboots.
+      </div>
+      <div class="callout">
+        <strong>2. Kernel Modules Required for Docker Swarm <code>mode=ingress</code>:</strong> Beyond base Docker CE (<code>overlay2</code> + <code>iptables-legacy</code> + <code>ip_nf_raw</code>), Swarm's built-in VXLAN/IPVS ingress mesh requires four additional kernel options now added to <code>config/sp8096_mainline_defconfig</code>: <code>CONFIG_NETFILTER_XT_TARGET_REDIRECT=m</code>, <code>CONFIG_IP_VS_NFCT=y</code>, <code>CONFIG_IP_VS_PROTO_TCP=y</code>, and <code>CONFIG_IP_VS_PROTO_UDP=y</code>.
+      </div>
+      <div class="callout warn">
+        <strong>3. Honest Limits &amp; Next Work:</strong> Kryo CPUs remain capped at <code>729.6 MHz</code> until upstream <code>CPR3</code> voltage scaling lands; 7B LLM cold loading from a USB 2.0 microSD reader is slow until cached onto each worker's <code>/data/llama-cache</code>; and <code>Qwen2.5-7B</code> token coherence with <code>-ngl 28</code> (keeping untied <code>output.weight</code> on Pod <code>#1</code> CPU) remains to be verified.
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      Independent open-source community documentation for the Mersive Solstice Pod Gen3 (<code>SP8096</code>). Related repositories:
+      <a href="https://github.com/NotADevIAmaMeatPopsicle/Solstice-Pod-Linux">Solstice-Pod-Linux</a> ·
+      <a href="https://github.com/NotADevIAmaMeatPopsicle/Solstice-Pod-Android">Solstice-Pod-Android</a> ·
+      <a href="https://github.com/NotADevIAmaMeatPopsicle/Pod-Patcher">Pod-Patcher</a> ·
+      <a href="https://github.com/NotADevIAmaMeatPopsicle/OpenPod">OpenPod</a>.
+    </div>
+  </footer>
+</body>
+</html>

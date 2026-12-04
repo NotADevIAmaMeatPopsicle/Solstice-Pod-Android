@@ -326,7 +326,8 @@
         <a href="#status">Status</a>
         <a href="#flash">Teardown &amp; flash</a>
         <a href="software.html">Software &amp; UI</a>
-        <a href="https://github.com/NotADevIAmaMeatPopsicle/Solstice-Pod-TV">GitHub</a>
+        <a href="cluster.html">5-Pod Cluster</a>
+        <a href="https://github.com/NotADevIAmaMeatPopsicle/Solstice-Pod-Android">GitHub</a>
       </nav>
     </div>
   </header>
@@ -499,7 +500,7 @@
 
     <section id="flash">
       <h2>Teardown &amp; flashing walkthrough</h2>
-      <p>Once you have built the three images (<code>pod44-los22-boot-signed.img</code>, <code>pod44-los22-recovery-signed.img</code>, <code>pod-los22-system.simg</code>) from <a href="https://github.com/NotADevIAmaMeatPopsicle/Solstice-Pod-TV/blob/main/docs/BUILD.md">docs/BUILD.md</a> and have Android Platform Tools (<code>adb</code> and <code>fastboot</code>, plus the Google <code>Android Bootloader Interface</code> USB driver on Windows), getting a stock Mersive Solstice Pod Gen3 (<code>SP8096</code>) onto Android 15 takes about 5–10 minutes.</p>
+      <p>Once you have built the three images (<code>pod44-los22-boot-signed.img</code>, <code>pod44-los22-recovery-signed.img</code>, <code>pod-los22-system.simg</code>) from <a href="https://github.com/NotADevIAmaMeatPopsicle/Solstice-Pod-Android/blob/main/docs/BUILD.md">docs/BUILD.md</a> and have Android Platform Tools (<code>adb</code> and <code>fastboot</code>, plus the Google <code>Android Bootloader Interface</code> USB driver on Windows), getting a stock Mersive Solstice Pod Gen3 (<code>SP8096</code>) onto Android 15 takes about 5–10 minutes.</p>
 
       <div class="grid-2">
         <figure class="photo">
@@ -558,7 +559,7 @@
   -ImagesDir .\out\images `
   -PlatformToolsDir .\platform-tools `
   -ApksDir .\out\tv-apks</code></pre>
-          <p style="margin-bottom: 0;">The script flashes <code>boot</code>, <code>recovery</code>, and <code>system</code>, formats <code>userdata</code> and <code>cache</code> as <code>ext4</code>, reboots into Android 15, applies the TV defaults (hides the battery icon, locks landscape, disables leftover phone apps), installs any APKs in <code>ApksDir</code>, and runs a pass/fail verification check before marking the unit done in <code>flash-state.json</code>. It is resumable (if interrupted after flashing, re-running it picks up over ADB), supports <code>-Batch</code> for flashing multiple units back-to-back, and never touches <code>persist</code>, <code>modem</code>, or <code>bt_firmware</code>, so each Pod keeps its factory MAC addresses and calibration. Read <a href="https://github.com/NotADevIAmaMeatPopsicle/Solstice-Pod-TV/blob/main/docs/SAFETY.md">docs/SAFETY.md</a> before flashing.</p>
+          <p style="margin-bottom: 0;">The script flashes <code>boot</code>, <code>recovery</code>, and <code>system</code>, formats <code>userdata</code> and <code>cache</code> as <code>ext4</code>, reboots into Android 15, applies the TV defaults (hides the battery icon, locks landscape, disables leftover phone apps), installs any APKs in <code>ApksDir</code>, and runs a pass/fail verification check before marking the unit done in <code>flash-state.json</code>. It is resumable (if interrupted after flashing, re-running it picks up over ADB), supports <code>-Batch</code> for flashing multiple units back-to-back, and never touches <code>persist</code>, <code>modem</code>, or <code>bt_firmware</code>, so each Pod keeps its factory MAC addresses and calibration. Read <a href="https://github.com/NotADevIAmaMeatPopsicle/Solstice-Pod-Android/blob/main/docs/SAFETY.md">docs/SAFETY.md</a> before flashing.</p>
         </div>
         <div class="story-item">
           <h3><span class="story-num">5</span>Put it back together and hook it up to your TV</h3>
@@ -573,10 +574,10 @@
     <div>
       <a href="index.html">Overview</a> &middot;
       <a href="software.html">Software &amp; UI</a> &middot;
-      <a href="https://github.com/NotADevIAmaMeatPopsicle/Solstice-Pod-TV/blob/main/docs/ARCHITECTURE.md">Architecture</a> &middot;
-      <a href="https://github.com/NotADevIAmaMeatPopsicle/Solstice-Pod-TV/blob/main/docs/BUILD.md">Build guide</a> &middot;
-      <a href="https://github.com/NotADevIAmaMeatPopsicle/Solstice-Pod-TV/blob/main/docs/SAFETY.md">Safety</a> &middot;
-      <a href="https://github.com/NotADevIAmaMeatPopsicle/Solstice-Pod-TV/blob/main/NOTICE.md">Notice</a>
+      <a href="https://github.com/NotADevIAmaMeatPopsicle/Solstice-Pod-Android/blob/main/docs/ARCHITECTURE.md">Architecture</a> &middot;
+      <a href="https://github.com/NotADevIAmaMeatPopsicle/Solstice-Pod-Android/blob/main/docs/BUILD.md">Build guide</a> &middot;
+      <a href="https://github.com/NotADevIAmaMeatPopsicle/Solstice-Pod-Android/blob/main/docs/SAFETY.md">Safety</a> &middot;
+      <a href="https://github.com/NotADevIAmaMeatPopsicle/Solstice-Pod-Android/blob/main/NOTICE.md">Notice</a>
     </div>
     <div style="flex-basis: 100%; font-size: 0.84rem; opacity: 0.9;">
       Big thanks to <a href="https://github.com/erikb-lab/solstice-pod-gen3-androidtv">erikb-lab/solstice-pod-gen3-androidtv</a> for the initial Solstice Pod Gen3 Android TV lead that helped get this project started.
