@@ -57,10 +57,7 @@ The first surprise when you start working on a Mersive Solstice Pod Gen3 (`SP809
 
 ## The bench rig
 
-Early kernel bring-up without serial output is pure guesswork, so a purple **FT232H** breakout wired straight into `P9 UART` did most of the heavy lifting. Combined with the bootloader's `fastboot boot` support (which lets us RAM-boot an AOSP-signed kernel without touching eMMC), we worked under one strict rule the entire time:
-
-> **Never `fastboot flash boot` an untested kernel, and never put an untested `insmod` in `on boot`.**
-> RAM-boot first, test new `.ko` modules live from `/data/local/tmp/`, and only automate them under `on property:sys.boot_completed=1`.
+Early kernel bring-up without serial output is guesswork, so a purple **FT232H** breakout wired into `P9 UART` provided early boot logs and crash traces. Combined with the bootloader's `fastboot boot` support (which RAM-boots an AOSP-signed kernel without touching eMMC), new kernels and `.ko` modules can be tested safely before anything is flashed—see [docs/SAFETY.md](docs/SAFETY.md) for recovery and layout-limit notes.
 
 ---
 
@@ -96,7 +93,7 @@ Getting a 2016-era `APQ8096` appliance all the way from stock Android 7.1.1 (Lin
 | **3.5 mm Audio Jack** | WCD9335 (`J6 AUDIO`, `SLIMBUS_6_RX`) | Working | Verified left + right stereo output (`RX2`/`RX3` mixer path) |
 | **HDMI Input** | Toshiba `TC358840` (HDMI → CSI-2 + `QUAT_MI2S_TX`) | Verified (RAM boot) | Live 1920x1080 UYVY video (`msm_camera_v2`) + 48 kHz stereo audio (`QUAT_MI2S_TX`) verified; Android UI app pending ([notes](docs/AUDIO-AND-HDMI-IN.md)) |
 | **HDMI-CEC** | `qcom,hdmi_tx` CEC (`0021`) + `pod-cec-daemon` | Working | Native TV remote navigation over HDMI 1 (`fb1/cec` -> `/dev/uinput`) |
-| **Linux / Docker** | Mainline Linux `6.12.22` LTS (`Debian 12` Desktop & Server) | **Working** | Full XFCE4 desktop + Docker server + live 1080p60/stereo HDMI-in capture ([Solstice-Pod-Linux](https://github.com/NotADevIAmaMeatPopsicle/Solstice-Pod-Linux) · [guide](docs/LINUX.md) · [images](https://github.com/NotADevIAmaMeatPopsicle/Solstice-Pod-Android/releases/tag/linux-v0.1.1)) |
+| **Linux / Docker** | Mainline Linux `6.12.22` LTS (`Debian 12` Desktop & Server) | **Working** | Cold-boot XFCE4 desktop, Docker CE 29.10.1, live 1080p60/stereo HDMI-in capture, and 5-Pod Swarm/OpenMPI/LLM cluster ([Solstice-Pod-Linux](https://github.com/NotADevIAmaMeatPopsicle/Solstice-Pod-Linux) · [guide](docs/LINUX.md) · [images](https://github.com/NotADevIAmaMeatPopsicle/Solstice-Pod-Android/releases/tag/linux-v0.1.1)) |
 | **Windows ARM64** | Experimental `APQ8096` UEFI / drivers | Work in progress | Early research only; not ready for flashing |
 
 ---
@@ -161,8 +158,9 @@ Read [installer/README.md](installer/README.md) and [docs/SAFETY.md](docs/SAFETY
 - **[docs/LINUX.md](docs/LINUX.md)**: Mainline Linux 6.12 LTS bring-up (Debian 12 XFCE Desktop + Docker Server, Adreno 530 `FD530`, Dual HDMI, TV HDMI audio, Venus 4K)
 - **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**: Donor strategy, DTB, `ath10k_pci`, and HAL details
 - **[docs/BUILD.md](docs/BUILD.md)**: Reproducible Ubuntu 24.04 / WSL2 build guide
-- **[docs/SAFETY.md](docs/SAFETY.md)**: `0x2000000` ceiling, RAM-boot rule, and recovery notes
-- **[docs/AUDIO-AND-HDMI-IN.md](docs/AUDIO-AND-HDMI-IN.md)**: Verified 3.5 mm stereo audio notes & `TC358840` HDMI-in roadmap
+- **[docs/SAFETY.md](docs/SAFETY.md)**: `0x2000000` bootloader ceiling, RAM-boot testing, and recovery notes
+- **[docs/AUDIO-AND-HDMI-IN.md](docs/AUDIO-AND-HDMI-IN.md)**: Verified 3.5 mm stereo audio & `TC358840` HDMI-in capture notes
+- **[docs/cluster.html](docs/cluster.html)**: 5-Pod Mainline Linux 6.12 cluster showcase (Docker Swarm, OpenMPI, `llama.cpp` RPC)
 - **[NOTICE.md](NOTICE.md)**: Licensing, attribution, and what isn't stored in this repo
 
 Big thanks to [erikb-lab/solstice-pod-gen3-androidtv](https://github.com/erikb-lab/solstice-pod-gen3-androidtv) for the initial Solstice Pod Gen3 Android TV lead and bring-up work that helped get this project started.

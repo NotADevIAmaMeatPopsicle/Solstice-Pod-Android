@@ -4,7 +4,7 @@
 Instead of maintaining a full AOSP fork from scratch, this port combines:
 - **System / Userspace Donor:** Official **LineageOS 22.2 (Android 15)** for the **LG G5 (`h850`)** (`msm8996` Snapdragon 820, 64-bit, Adreno 530, Venus video decode).
 - **QCA6174A Wi-Fi & Bluetooth HAL Donor:** Official **LineageOS 22.2** for the **Xiaomi Mi 5 (`gemini`)**, which shares the exact **QCA6174A / Rome** combo chip (`android.hardware.wifi-service`, `libwifi-hal.so`, `android.hardware.bluetooth@1.0-service-qti`, `android.hardware.bluetooth@1.0-impl-qti.so`).
-- **Kernel:** Minimal **Linux 4.4.302** (`android_kernel_lge_msm8996`) configured from Qualcomm's generic `msm_defconfig` (zero LG phone drivers, zero UFS/battery/charger bloat, `msm_watchdog_v2` enabled) + Pod Gen3 DTB (`kernel/dts/apq8096-v3-sbc-pod.dts`) + patches `0001` through `0021`.
+- **Kernel:** Minimal **Linux 4.4.302** (`android_kernel_lge_msm8996`) configured from Qualcomm's generic `msm_defconfig` (zero LG phone drivers, zero UFS/battery/charger bloat, `msm_watchdog_v2` enabled) + Pod Gen3 DTB (`kernel/dts/apq8096-v3-sbc-pod.dts`) + baseline patches `0001`–`0021` (plus `0022`–`0028` for `TC358840` HDMI-in, `ADV7533` manual CTS audio, and `QUAT_MI2S_TX` capture).
 
 ## 2. Key Subsystem Solutions
 

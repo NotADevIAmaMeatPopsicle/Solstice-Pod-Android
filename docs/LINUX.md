@@ -1,6 +1,6 @@
 # Mainline Linux 6.12 LTS (Debian 12 Desktop & Server)
 
-Alongside Android 15 TV, the **Mersive Solstice Pod Gen3 (`SP8096` / `APQ8096`)** now boots **Mainline Linux `6.12.22` LTS** with persistent **Debian 12 (Bookworm) ARM64** root filesystems in two flavors—a full **XFCE4 Desktop** and a headless **Docker Server**—both selectable in **[Pod Patcher](https://github.com/NotADevIAmaMeatPopsicle/Pod-Patcher)** without touching factory partitions (`persist`, `modem`, or `bt_firmware`).
+Alongside Android 15 TV, the **Mersive Solstice Pod Gen3 (`SP8096` / `APQ8096`)** boots **Mainline Linux `6.12.22` LTS** with persistent **Debian 12 (Bookworm) ARM64** root filesystems in two flavors—a full **XFCE4 Desktop** and a headless **Docker Server**—both selectable in **[Pod Patcher](https://github.com/NotADevIAmaMeatPopsicle/Pod-Patcher)** without touching factory partitions (`persist`, `modem`, or `bt_firmware`). Kernel sources, device trees, HDMI-in capture patches, and the 5-Pod cluster guide live in **[Solstice-Pod-Linux](https://github.com/NotADevIAmaMeatPopsicle/Solstice-Pod-Linux)**, and the open-source wireless collaboration / HDMI-in / signage suite lives in **[OpenPod](https://github.com/NotADevIAmaMeatPopsicle/OpenPod)**.
 
 ## Live Screen Capture (Hardware Verified on Physical SP8096)
 
@@ -32,11 +32,12 @@ Default login on both flavors: **`pod` / `pod`** (passwordless `sudo`). Factory 
 | **Edge HDMI 1** | Native `9a0000.hdmi-tx` + `mdp_smmu` + TLMM GPIO 127 | **Working** | `1920x1080@60` (`148.500 MHz` exact pixel clock) |
 | **Middle HDMI 2** | `994000.dsi` → `ADV7533` @ `0x39`/`0x3c` (`blsp2_i2c2`) | **Working** | `1920x1080` live on living-room TV (HPD polling mode + `vcca-supply`); dual-HDMI auto-layout via `/usr/local/bin/sp8096-display-setup.sh` |
 | **HDMI Audio** | ADSP `remoteproc0` (`adsp.mbn`) + `MersiveSP8096` ALSA | **Working** | Verified audible stereo L/R 48 kHz audio on Middle HDMI 2 TV via `SECONDARY_MI2S_RX` (`gpio80/81/82`) + `0005-asoc-qcom-apq8096-mi2s-bclk.patch` + `/etc/asound.conf` (`dmix`) |
+| **Front HDMI Input** | Toshiba `TC358840` → `qcom-camss` + `QUAT_MI2S_TX` | **Working** | Cold-boot verified `1920x1080p60` UYVY (`59.98 fps`, `360 MHz` CSI-2 DDR) + simultaneous 48 kHz stereo audio (`gpio57`–`gpio60`, `hw:0,2`); live streaming in [OpenPod](https://github.com/NotADevIAmaMeatPopsicle/OpenPod) |
 | **4K Video Codec** | Qualcomm Venus (`&venus` + `&venus_smmu` + `venus-4.2/venus.mbn`) | **Working** | `/dev/video0` (decoder) and `/dev/video1` (encoder) live with zero SMMU faults |
 | **Wi-Fi** | QCA6174A hw3.2 (`ath10k_pci`, `wlp1s0`) | **Working** | `WLAN.RM.4.4.1-00309`, OTP calibration, hardware crypto |
 | **Bluetooth 4.2** | QCA ROME (`hci_uart`, `hci0`, `firmware-atheros`) | **Working** | `bluez` + `blueman`, actively discovering nearby BT/BLE devices |
 | **Ethernet & USB** | Atheros Gigabit (`atl1c`, `enP2p1s0`) + Rear USB 3.0 + Front USB-C `g_serial` | **Working** | SuperSpeed USB 3.0 rootfs/HID + plug-and-play `COM` serial console (`ttyGS0`) |
-| **Docker & Stacks** | `docker.io` (`overlay2` + `iptables-legacy`) + `docker-compose` | **Working** | Live-verified with `portainer/portainer-ce:latest` (`:9000`/`:9443`) and `louislam/uptime-kuma:1` (`:3001`); 1-click Compose stacks in Pod Patcher |
+| **Docker & Clustering** | **Docker CE + Compose v2** (`overlay2` + `iptables-legacy` + `ip_vs` + `xt_REDIRECT`) | **Working** | Verified single-node (`Portainer CE`, `Uptime Kuma`) and [5-Pod Docker Swarm / OpenMPI / `llama.cpp` RPC cluster](cluster.html) (`mode=ingress` routing mesh, `11.8 GiB` unlocked worker eMMC) |
 | **Software Reboot** | `qcom,pshold` (`restart@4ab000`, `msm-restart`) | **Working** | Clean `sudo reboot` and `sudo reboot bootloader` without manual power-cycling |
 
 ---
@@ -65,5 +66,5 @@ Getting stock Android 7.1.1 TrustZone firmware on a 2016 `APQ8096` appliance to 
 Both flavors share `pod-linux612-boot-signed.img` (which automatically syncs `/lib/modules/6.12.22-dirty/` onto your rootfs whenever the kernel modules change) and can be tested safely via **RAM-boot** (leaving Android 15 TV on eMMC untouched) or flashed persistently to eMMC (`boot` + `system` only) via **[Pod Patcher](https://github.com/NotADevIAmaMeatPopsicle/Pod-Patcher)**:
 
 - **Linux Desktop (`Debian 12 XFCE4`):** Full desktop with LightDM auto-login (`pod` / `pod`), Mesa `freedreno` (`FD530`), Chromium, NetworkManager, Bluetooth (`blueman`), ALSA `dmix` HDMI audio, SSH, and `ttyGS0` serial console.
-- **Linux Server (`Debian 12 + Docker`):** Headless Debian 12 ARM64 (`sp8096-server`) with SSH, NetworkManager, QCA6174A Wi-Fi + Bluetooth, Venus 4K, and `docker.io` + `docker-compose` pre-installed.
+- **Linux Server (`Debian 12 + Docker`):** Headless Debian 12 ARM64 (`sp8096-server`) with SSH, NetworkManager, QCA6174A Wi-Fi + Bluetooth, Venus 4K, and official **Docker CE + Compose v2** (`docker compose`) pre-installed. See [Solstice-Pod-Linux `docs/CLUSTER.md`](https://github.com/NotADevIAmaMeatPopsicle/Solstice-Pod-Linux/blob/main/docs/CLUSTER.md) and [docs/cluster.html](cluster.html) for multi-Pod PoE+ clustering.
 - **Linux Apps & Docker Stack Picker in Pod Patcher:** Select **Linux Desktop** or **Linux Server** in Pod Patcher and open the **Linux Apps & Docker** tab to push curated APT apps (`Chromium`, `VLC`, `Kodi`, `RetroArch`, `Tailscale`, `Cockpit`, `Syncthing`) and 1-click Docker Compose stacks (`Portainer CE`, `Uptime Kuma`, `Home Assistant`, `Jellyfin` with `/dev/dri` + Venus 4K passthrough, `Homepage`, `FileBrowser`, `Watchtower`) directly to `~/stacks/` over SSH.

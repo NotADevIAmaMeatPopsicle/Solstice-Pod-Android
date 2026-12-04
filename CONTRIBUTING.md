@@ -1,10 +1,9 @@
-# Contributing & Safety Contract
+# Contributing
 
-Before opening a PR or testing changes on a reassembled Solstice Pod Gen3 (`SP8096`), follow these rules:
+Contributions to **Solstice-Pod-Android** are welcome. Please keep the following guidelines in mind when opening a pull request:
 
 1. **Developer Certificate of Origin (DCO):** Every commit must include a `Signed-off-by:` trailer certifying that you have the right to submit the contribution under this repository's license (`git commit -s`). See [developercertificate.org](https://developercertificate.org/).
-2. **RAM-boot first, always:** Never `fastboot flash boot` an untested kernel. Verify boot-to-ADB via `fastboot boot` first.
-3. **Enforce the bootloader image ceiling:** Run `kernel/scripts/check-image-layout.py` (uncompressed kernel extent must remain `< 0x2000000`) and `kernel/scripts/verify-packed-diagnostic.py` before booting or flashing any new boot image.
-4. **Never put untested `insmod` commands in `on boot`:** Test new `.ko` modules live from `/data/local/tmp/` via `adb root`. Only automate verified modules in `on property:sys.boot_completed=1` so `adbd` is always reachable if a module faults.
-5. **Never commit private or proprietary data:** Keep `pod-backups/`, raw partition dumps, firmware blobs, APKs, device serials, MAC addresses, personal LAN IPs, and Wi-Fi credentials out of git.
-6. **Document real hardware tests:** Only mark a subsystem "Working" after a verified live hardware test (including cold self-boot from eMMC for persistent changes).
+2. **Kernel testing & layout checks:** Test custom kernels and `.ko` modules via `fastboot boot` (RAM boot) and confirm `kernel/scripts/check-image-layout.py` (`< 0x2000000` ceiling) and `kernel/scripts/verify-packed-diagnostic.py` pass before flashing. See [docs/SAFETY.md](docs/SAFETY.md) for recovery details.
+3. **No proprietary binaries or private data:** Do not commit `pod-backups/`, raw partition dumps, firmware blobs, APKs, device serial numbers, factory MAC addresses, personal LAN IPs, or Wi-Fi credentials.
+4. **Hardware verification:** Only mark a subsystem "Working" after verifying it on physical `SP8096` hardware (including cold eMMC boot for persistent changes).
+5. **Line endings:** Use LF (`\n`) for Linux scripts, patches, DTS, C/Python sources, YAML, and Markdown.

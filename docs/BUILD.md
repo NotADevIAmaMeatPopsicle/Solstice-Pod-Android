@@ -39,7 +39,7 @@ export POD_KERNEL_SRC="$POD_WORK/android_kernel_lge_msm8996"
 export POD_OUT="$POD_WORK/build-pod-minimal"
 export POD_JOBS="$(nproc)"
 
-# Apply Pod patches 0001..0021 and copy shims
+# Apply Pod patches (0001..0021 baseline + 0022..0028 HDMI-in / ADV7533 audio / QUAT_MI2S_TX) and copy shims
 cd "$POD_KERNEL_SRC"
 for p in /path/to/repo/kernel/patches/*.patch; do
   git apply "$p"

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Solstice Pod TV: Mersive Solstice Pod Gen3 (SP8096) on Android 15</title>
+  <title>Solstice Pod Android: Mersive Solstice Pod Gen3 (SP8096) on Android 15</title>
   <meta name="description" content="Giving a retired Mersive Solstice Pod Gen3 (SP8096 / APQ8096) a second life as a 4K Android 15 (LineageOS 22.2) TV box.">
   <style>
     :root {
@@ -318,7 +318,7 @@
 <body>
   <header>
     <div class="wrap nav">
-      <a class="brand" href="index.html">Solstice Pod <span>TV</span></a>
+      <a class="brand" href="index.html">Solstice Pod <span>Android</span></a>
       <nav class="nav-links">
         <a href="index.html" class="active">Overview</a>
         <a href="#inside">Inside the box</a>
@@ -335,7 +335,7 @@
   <main class="wrap">
     <div class="hero">
       <div>
-        <h1>Solstice Pod TV</h1>
+        <h1>Solstice Pod Android</h1>
         <p class="subtitle">Giving a retired Mersive Solstice Pod Gen3 (<code>SP8096</code>) a second life as a 4K Android 15 TV box.</p>
         <div class="pills">
           <span class="pill">APQ8096 · Snapdragon 820</span>
@@ -377,7 +377,7 @@
       </div>
 
       <div class="callout">
-        <strong>Non-brick rule:</strong> Never <code>fastboot flash boot</code> an untested kernel, and never put an untested <code>insmod</code> in <code>on boot</code>. Always RAM-boot via <code>fastboot boot</code> first, test new <code>.ko</code> modules live from <code>/data/local/tmp/</code>, and only automate verified modules under <code>on property:sys.boot_completed=1</code>.
+        <strong>Building custom kernels?</strong> Because the enclosure has no external reset button, test custom kernels with <code>fastboot boot</code> (RAM boot) before flashing—see <a href="https://github.com/NotADevIAmaMeatPopsicle/Solstice-Pod-Android/blob/main/docs/SAFETY.md">docs/SAFETY.md</a> for recovery and bootloader layout notes.
       </div>
     </section>
 
@@ -570,10 +570,11 @@
   </main>
 
   <footer class="wrap">
-    <div>Solstice Pod TV &middot; Apache-2.0 (scripts/docs) &amp; GPL-2.0 (kernel patches/shims)</div>
+    <div>Solstice Pod Android &middot; Apache-2.0 (scripts/docs) &amp; GPL-2.0 (kernel patches/shims)</div>
     <div>
       <a href="index.html">Overview</a> &middot;
       <a href="software.html">Software &amp; UI</a> &middot;
+      <a href="cluster.html">5-Pod Cluster</a> &middot;
       <a href="https://github.com/NotADevIAmaMeatPopsicle/Solstice-Pod-Android/blob/main/docs/ARCHITECTURE.md">Architecture</a> &middot;
       <a href="https://github.com/NotADevIAmaMeatPopsicle/Solstice-Pod-Android/blob/main/docs/BUILD.md">Build guide</a> &middot;
       <a href="https://github.com/NotADevIAmaMeatPopsicle/Solstice-Pod-Android/blob/main/docs/SAFETY.md">Safety</a> &middot;
