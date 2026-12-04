@@ -313,7 +313,7 @@
         <span class="pill green">HDMI-CEC + 4K@60 Hz</span>
       </div>
       <div class="callout">
-        <strong>Current state:</strong> The Pod cold-boots straight into Android 15 and <strong>Projectivy Launcher</strong> with 4K@60 Hz HDMI out, automatic hot-plug / TV input-switch reconnect, 5 GHz Wi-Fi, Bluetooth A2DP, 3.5 mm stereo audio, native HDMI-CEC TV remote control, and <code>msm_watchdog_v2</code> enabled. The only remaining hardware work is <code>TC358840</code> HDMI input, plus optional custom theming and streaming apps.
+        <strong>Current state:</strong> The Pod cold-boots straight into Android 15 and <strong>Projectivy Launcher</strong> with 4K@60 Hz HDMI out, automatic hot-plug / TV input-switch reconnect, 5 GHz Wi-Fi, Bluetooth A2DP, 3.5 mm stereo audio, native HDMI-CEC TV remote control, and <code>msm_watchdog_v2</code> enabled. <code>TC358840</code> 1080p UYVY video + 48 kHz stereo HDMI-in capture is verified at the kernel/CLI layer (RAM-booted kernel), with only the Android TV viewer UI and optional theming remaining.
       </div>
     </div>
 
@@ -467,7 +467,7 @@
         </div>
         <div class="card">
           <h3>HDMI Input (<code>TC358840</code>)</h3>
-          <p>The Toshiba <code>TC358840</code> HDMI-in bridge has its device-tree nodes drafted and still needs kernel size headroom trimmed and its V4L2 capture driver brought up (or a zero-kernel-growth USB 3.0 UVC capture dongle).</p>
+          <p>Live 1920&times;1080 UYVY HDMI video capture (<code>msm_camera_v2</code>) and 48 kHz stereo audio capture (<code>QUAT_MI2S_TX</code>) are verified on RAM-booted Android 15 via <code>tools/hdmi-in/</code> (and cold-boot verified on Mainline Linux 6.12 + <a href="https://github.com/NotADevIAmaMeatPopsicle/OpenPod">OpenPod</a>). Remaining Android work is flashing that verified kernel to eMMC and adding an Android TV viewer app.</p>
         </div>
       </div>
     </section>

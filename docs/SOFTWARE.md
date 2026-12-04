@@ -1,6 +1,6 @@
 # Software & TV UI
 
-> **Current state:** The Pod cold-boots straight into **Android 15 (LineageOS 22.2)** and **Projectivy Launcher** with 4K@60 Hz HDMI out, automatic hot-plug / TV input-switch reconnect, 5 GHz Wi-Fi, Bluetooth A2DP, 3.5 mm stereo audio, native HDMI-CEC TV remote control, and `msm_watchdog_v2` enabled. The only remaining hardware item is `TC358840` HDMI input, plus optional custom themes and streaming apps.
+> **Current state:** The Pod cold-boots straight into **Android 15 (LineageOS 22.2)** and **Projectivy Launcher** with 4K@60 Hz HDMI out, automatic hot-plug / TV input-switch reconnect, 5 GHz Wi-Fi, Bluetooth A2DP, 3.5 mm stereo audio, native HDMI-CEC TV remote control, and `msm_watchdog_v2` enabled. `TC358840` 1080p UYVY video + 48 kHz stereo HDMI-in capture is verified at the kernel/CLI layer on RAM-booted Android 15 (and cold-boot verified on Mainline Linux 6.12 + OpenPod); remaining Android work is the TV viewer UI app.
 
 ## Live screen captures & device details
 
@@ -61,7 +61,7 @@ Because the Pod runs an unlocked custom Android 15 ROM without Google Android TV
 ## What is left on the list
 
 - **Custom themes & streaming apps:** Projectivy is up and clean, ready for whatever custom 4K wallpapers, icon packs, and streaming apps you want to add.
-- **HDMI Input (`TC358840`):** Device-tree nodes are drafted; next step is trimming kernel headroom under `0x2000000` and bringing up the V4L2 capture driver (see [docs/AUDIO-AND-HDMI-IN.md](AUDIO-AND-HDMI-IN.md)).
+- **HDMI Input (`TC358840`):** Live 1920×1080 UYVY video (`msm_camera_v2`) + 48 kHz stereo audio (`QUAT_MI2S_TX`) capture is verified on RAM-booted Android 15 (`tools/hdmi-in/`) and cold-boot verified on Mainline Linux 6.12 + OpenPod; remaining Android work is flashing the verified kernel to eMMC and wiring a TV viewer app (see [docs/AUDIO-AND-HDMI-IN.md](AUDIO-AND-HDMI-IN.md)).
 
 ## Alternative OS: Mainline Linux 6.12 LTS (Debian 12)
 

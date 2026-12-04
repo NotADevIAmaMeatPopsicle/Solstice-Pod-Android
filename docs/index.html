@@ -471,9 +471,9 @@
             </tr>
             <tr>
               <td><strong>HDMI Input</strong></td>
-              <td>Toshiba <code>TC358840</code> (HDMI &rarr; CSI-2)</td>
-              <td><span class="tag partial">In progress</span></td>
-              <td>DTB grafted; needs kernel headroom trim + V4L2 driver</td>
+              <td>Toshiba <code>TC358840</code> (HDMI &rarr; CSI-2 + <code>QUAT_MI2S_TX</code>)</td>
+              <td><span class="tag ok">Verified (RAM boot)</span></td>
+              <td>Live 1920&times;1080 UYVY video (<code>msm_camera_v2</code>) + 48 kHz stereo audio verified on Android 15 (Android UI app pending); cold-boot <strong>Working</strong> on <a href="https://github.com/NotADevIAmaMeatPopsicle/Solstice-Pod-Linux">Linux 6.12</a> &amp; <a href="https://github.com/NotADevIAmaMeatPopsicle/OpenPod">OpenPod</a></td>
             </tr>
             <tr>
               <td><strong>HDMI-CEC</strong></td>
@@ -483,9 +483,9 @@
             </tr>
             <tr>
               <td><strong>Linux / Docker</strong></td>
-              <td>Mainline Linux <code>6.12.22</code> LTS (<code>APQ8096</code>)</td>
-              <td><span class="tag partial">Work in progress</span></td>
-              <td>Boots on SP8096 hardware via RAM-boot (SMP, HDMI console, USB-C gadget); full peripheral &amp; Docker bring-up underway</td>
+              <td>Mainline Linux <code>6.12.22</code> LTS (<code>Debian 12</code> Desktop &amp; Server)</td>
+              <td><span class="tag ok">Working</span></td>
+              <td>Cold-boot XFCE4 desktop, Adreno 530, Dual HDMI, live 1080p60/stereo HDMI-in, Docker CE 29.10.1, and <a href="cluster.html">5-Pod Swarm/OpenMPI/LLM cluster</a> (<a href="https://github.com/NotADevIAmaMeatPopsicle/Solstice-Pod-Linux">Solstice-Pod-Linux</a>)</td>
             </tr>
             <tr>
               <td><strong>Windows ARM64</strong></td>
@@ -548,7 +548,7 @@
             </figure>
           </div>
           <ol style="margin: 0 0 12px 20px; padding: 0;">
-            <li>Download the latest standalone binary from <a href="https://github.com/NotADevIAmaMeatPopsicle/Pod-Patcher/releases/latest">Pod Patcher Releases</a> (or build from source with <code>cargo build --release</code>). Because the prebuilt binaries are unsigned, Windows SmartScreen will prompt <em>"Windows protected your PC"</em>: click <strong>More info &rarr; Run anyway</strong> (macOS: right-click &rarr; <strong>Open</strong>). <strong>Android 15 TV</strong> is active today; <strong>Linux / Docker</strong> and <strong>Windows ARM64</strong> options are work in progress.</li>
+            <li>Download the latest standalone binary from <a href="https://github.com/NotADevIAmaMeatPopsicle/Pod-Patcher/releases/latest">Pod Patcher Releases</a> (or build from source with <code>cargo build --release</code>). Because the prebuilt binaries are unsigned, Windows SmartScreen will prompt <em>"Windows protected your PC"</em>: click <strong>More info &rarr; Run anyway</strong> (macOS: right-click &rarr; <strong>Open</strong>). <strong>Android 15 TV</strong>, <strong>Linux Desktop</strong>, and <strong>Linux Server</strong> are active today; <strong>Windows ARM64</strong> remains work in progress.</li>
             <li>Open <strong>Pod Patcher</strong>. The <strong>Live Self-Checks</strong> sidebar verifies <code>adb</code>/<code>fastboot</code>, your OS images, and Windows fastboot drivers. If Platform Tools are missing, click <strong>Download Platform Tools</strong> once to install Google's official copy automatically.</li>
             <li>Go to <strong>Paths &amp; Settings</strong> and select your <strong>OS Images Folder</strong> (<code>out/images</code>).</li>
             <li><em>(Optional)</em> Open <strong>App Picker</strong> to pick upstream apps (Vanilla default is just <strong>Projectivy Launcher</strong> and <strong>Aptoide TV</strong>; 31 more vetted open-source/official apps are opt-in) and click <strong>Download Selected to APKs Folder</strong>.</li>
