@@ -1,12 +1,16 @@
 #!/system/bin/sh
 # Auto-enable external HDMI displays on boot, hot-plug, or TV input switch.
-# Only polls dumpsys display when fb1 reports connected (or on state change / 15s refresh).
+# Reads /sys/class/switch/hdmi/state first to avoid fb1/connected kernel pr_err spam.
 
 last_conn=""
 ticks=0
 
 while true; do
-    conn=$(cat /sys/class/graphics/fb1/connected 2>/dev/null || echo 0)
+    if [ -r /sys/class/switch/hdmi/state ]; then
+        conn=$(cat /sys/class/switch/hdmi/state 2>/dev/null || echo 0)
+    else
+        conn=$(cat /sys/class/graphics/fb1/connected 2>/dev/null || echo 0)
+    fi
     if [ "$conn" = "1" ]; then
         if [ "$last_conn" != "1" ] || [ "$ticks" -ge 5 ]; then
             ticks=0

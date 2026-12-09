@@ -62,6 +62,9 @@ rm -f "$VDIR"/etc/permissions/*nfc*.xml
 rm -f "$VDIR/etc/permissions/android.hardware.consumerir.xml"
 rm -f "$VDIR"/etc/permissions/android.hardware.camera*.xml
 rm -f "$VDIR/etc/permissions/com.nxp.mifare.xml"
+rm -f "$VDIR/etc/permissions/android.hardware.telephony.gsm.xml"
+rm -f "$VDIR/etc/permissions/android.hardware.telephony.cdma.xml"
+rm -f "$VDIR/etc/permissions/com.verizon.hardware.telephony.xml"
 
 # 3. Set TV-friendly 1080p density (320 dpi = xhdpi TV standard) & fix Pod FRP partition path
 for propfile in $(find "$MNT" -maxdepth 4 \( -name "*.prop" -o -name "prop.default" -o -name "default.prop" \) 2>/dev/null); do
@@ -83,6 +86,10 @@ echo "ro.sf.lcd_density=320" >> "$VDIR/build.prop"
 if ! grep -rq '^ro\.frp\.pst=' "$VDIR/build.prop" 2>/dev/null; then
   echo "ro.frp.pst=/dev/block/bootdevice/by-name/frp" >> "$VDIR/build.prop"
 fi
+sed -i '/^ro\.radio\.noril=/d' "$VDIR/build.prop"
+sed -i '/^ro\.config\.media_vol_default=/d' "$VDIR/build.prop"
+echo "ro.radio.noril=yes" >> "$VDIR/build.prop"
+echo "ro.config.media_vol_default=15" >> "$VDIR/build.prop"
 
 # 4. Grant system:system 0660 on Pod eMMC FRP partition (mmcblk0p45) so PersistentDataBlockService succeeds
 if [ -f "$VDIR/etc/ueventd.rc" ] && ! grep -q "by-name/frp" "$VDIR/etc/ueventd.rc"; then
@@ -340,6 +347,41 @@ if [ -f "$POD_CEC_BIN" ]; then
   echo "Installed pod-cec-daemon into $VDIR/bin/pod-cec-daemon"
 else
   echo "Note: pod-cec-daemon binary not found at $POD_CEC_BIN (set POD_CEC_BIN to include HDMI-CEC daemon)"
+fi
+
+# 11. Disable Android software AV1 decoders so streaming apps negotiate Venus HW H.264/HEVC/VP9
+if [ -f "$VDIR/etc/media_codecs_google_c2_video.xml" ]; then
+  python3 - "$VDIR/etc/media_codecs_google_c2_video.xml" <<'PYEOF'
+import re, sys, xml.etree.ElementTree as ET
+
+path = sys.argv[1]
+txt = open(path, "r", encoding="utf-8", errors="ignore").read()
+
+def disable_codec_tag(m):
+    tag = m.group(0)
+    if 'update=' not in tag:
+        tag = tag.replace('type="video/av01"', 'type="video/av01" update="true"', 1)
+    if 'enabled=' not in tag:
+        tag = tag.replace('update="true"', 'update="true" enabled="false"', 1)
+    return tag
+
+txt, n_av1 = re.subn(r'<MediaCodec\s+name="c2\.android\.av1\.decoder"[^>]*>', disable_codec_tag, txt, count=1)
+
+dav1d_tag = '<MediaCodec name="c2.android.av1-dav1d.decoder" type="video/av01" update="true" enabled="false" />'
+if 'c2.android.av1-dav1d.decoder' not in txt:
+    anchor = re.search(r'<MediaCodec\s+name="c2\.android\.av1\.decoder"', txt)
+    if anchor:
+        txt = txt[:anchor.start()] + dav1d_tag + '\n        ' + txt[anchor.start():]
+    elif '</Decoders>' in txt:
+        txt = txt.replace('</Decoders>', f'        {dav1d_tag}\n    </Decoders>', 1)
+else:
+    txt = re.sub(r'<MediaCodec\s+name="c2\.android\.av1-dav1d\.decoder"[^>]*>', disable_codec_tag, txt, count=1)
+
+ET.fromstring(txt)
+with open(path, "w", encoding="utf-8", newline="\n") as f:
+    f.write(txt)
+print(f"Disabled software AV1 decoders in {path} (av1_updated={n_av1})")
+PYEOF
 fi
 
 sync

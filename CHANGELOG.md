@@ -2,6 +2,14 @@
 
 All notable changes to **Solstice Pod Android** (`SP8096` / Mersive Solstice Pod Gen3) are documented in this file.
 
+## [Unreleased]
+
+### Fixed
+- **Automatic Hardware Video Codec Negotiation (`system/scripts/patch-los22-pod-hals.sh`):** Disabled Android 15's CPU software AV1 decoders (`c2.android.av1-dav1d.decoder` and `c2.android.av1.decoder` via `update="true" enabled="false"` in `media_codecs_google_c2_video.xml`) so streaming apps like SmartTube and Plex automatically select Qualcomm Venus hardware H.264/HEVC/VP9 decode instead of stuttering on software AV1.
+- **Full-Scale Default HDMI Media Volume (`system/scripts/patch-los22-pod-hals.sh`, `installer/flash-new-pod.ps1`):** Set `ro.config.media_vol_default=15` in vendor `build.prop` and `cmd media_session volume --stream 3 --set 15` during provisioning so fresh TV installs output full-scale `0 dB` HDMI audio instead of the phone donor's `5/15` (`-33 dB`) default.
+- **No-RIL / Cellular Silence (`system/scripts/patch-los22-pod-hals.sh`):** Added `ro.radio.noril=yes` and removed the 3 donor cellular telephony permission XMLs (`gsm`, `cdma`, `verizon`), eliminating `com.android.phone` ANRs and `IRadio`/`IFactory` binder storms on boot.
+- **Zero-Spam HDMI Hot-Plug Polling (`system/scripts/pod-hdmi-hotplug.sh`):** Poll `/sys/class/switch/hdmi/state` before falling back to `/sys/class/graphics/fb1/connected`, eliminating repeated `hdmi_tx_sysfs_rda_connected` `dmesg` spam.
+
 ## [v0.2.0] - 2026-12-08
 
 ### Added
