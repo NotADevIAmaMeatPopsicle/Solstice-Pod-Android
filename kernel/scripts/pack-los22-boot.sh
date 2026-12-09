@@ -24,7 +24,7 @@ python3 "$REPO_ROOT/kernel/scripts/check-image-layout.py" "$IMG" "$DTB" --boot-h
 (cd "$POD_WORK/los22-boot-ramdisk" && find . | cpio -o -H newc --quiet | gzip -9 > "$RAMDISK")
 
 KEY="${VERITY_KEY:-$(find "$OUT_DIR" -maxdepth 2 \( -name '*verity*.pem' -o -name '*.pem' \) | head -n 1)}"
-PACK_SCRIPT="${POD_PACK_SCRIPT:-$POD_WORK/pack-pod-boot.py}"
+PACK_SCRIPT="${POD_PACK_SCRIPT:-$REPO_ROOT/kernel/scripts/pack-pod-boot.py}"
 VERITY_KEY="$KEY" POD_EXTRA_CMDLINE="$EXTRA_CMDLINE" \
   python3 -I "$PACK_SCRIPT" \
   "$IMG" "$DTB" "$STOCK" "$RAMDISK" "$OUT_U" "$OUT_S"

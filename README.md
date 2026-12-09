@@ -17,7 +17,7 @@ Surplus **Mersive Solstice Pod Gen3 (`SP8096`)** units are everywhere right now.
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache--2.0_%2F_GPL--2.0-blue?style=flat" alt="License" height="18"></a>
 </p>
 
-**[Inside the box](#inside-the-box)** · **[The bring-up story](#the-bring-up-story)** · **[Software & UI](docs/SOFTWARE.md)** · **[Mainline Linux 6.12](docs/LINUX.md)** · **[Current status](#current-status)** · **[Teardown & flashing walkthrough](#teardown--flashing-walkthrough)** · **[Build your own](docs/BUILD.md)** · **[Safety rules](docs/SAFETY.md)**
+**[Inside the box](#inside-the-box)** · **[The bring-up story](#the-bring-up-story)** · **[Software & UI](docs/SOFTWARE.md)** · **[Mainline Linux 6.12](docs/LINUX.md)** · **[Current status](#current-status)** · **[Teardown & flashing walkthrough](#teardown--flashing-walkthrough)** · **[Build your own](docs/BUILD.md)** · **[Changelog](CHANGELOG.md)** · **[Safety rules](docs/SAFETY.md)**
 
 <p align="center">
   <img src="docs/images/solstice-pod-gen3-stock.png" alt="Mersive Solstice Pod Gen3 (SP8096) front view showing HDMI-IN and USB-C" width="460"><br>
@@ -84,10 +84,10 @@ Getting a 2016-era `APQ8096` appliance all the way from stock Android 7.1.1 (Lin
 | Subsystem | Hardware / Driver | Status | Notes |
 | --- | --- | --- | --- |
 | **Boot & OS** | `APQ8096`, 4 GB RAM, 16 GB eMMC | Working | Cold self-boot into Android 15 (LineageOS 22.2) on Linux 4.4.302 |
-| **GPU & 4K Decode** | Adreno 530 + Qualcomm Venus | Working | Smooth 4K hardware decode |
+| **GPU & 4K Decode** | Adreno 530 + Qualcomm Venus | Working | `214–624 MHz` Adreno + smooth 4K H.264/HEVC/VP9 hardware decode (prefer H.264/HEVC over AV1) |
 | **HDMI 1 (4K Out)** | Native `9a0000.qcom,hdmi_tx` (GPIO 127) | Working | Verified `4096x2160@60` & `3840x2160@60` (`594 MHz`), auto-enables on hot-plug / input switch |
 | **HDMI 2 (1080p Out)** | DSI0 → `ADV7533` bridge + `SEC_MI2S_RX` audio | Working | `1920x1080@60` with clean HDMI audio |
-| **Wi-Fi (2.4 / 5 GHz)** | QCA6174A hw3.2 (upstream `ath10k_pci`) | Working | 5 GHz 802.11ac, auto-loaded after `sys.boot_completed=1` |
+| **Wi-Fi (2.4 / 5 GHz)** | QCA6174A hw3.2 (upstream `ath10k_pci`) | Working | 5 GHz 802.11ac, auto-loaded after `sys.boot_completed=1` (`cmd wifi status` reports fallback `1 Mbps` Tx rate on Linux 4.4 `ath10k`) |
 | **Bluetooth** | `QCNFA324` (`bluetooth-power.ko` + QTI HAL) | Working | Verified A2DP audio + simultaneous Wi-Fi coexistence |
 | **Ethernet & USB 3.0** | Atheros `atl1c` + `6a00000.dwc3` | Working | 1000 Mbps Full Duplex; KB/mouse & Flirc USB Gen2 verified |
 | **3.5 mm Audio Jack** | WCD9335 (`J6 AUDIO`, `SLIMBUS_6_RX`) | Working | Verified left + right stereo output (`RX2`/`RX3` mixer path) |
@@ -158,6 +158,7 @@ Read [installer/README.md](installer/README.md) and [docs/SAFETY.md](docs/SAFETY
 - **[docs/LINUX.md](docs/LINUX.md)**: Mainline Linux 6.12 LTS bring-up (Debian 12 XFCE Desktop + Docker Server, Adreno 530 `FD530`, Dual HDMI, TV HDMI audio, Venus 4K)
 - **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**: Donor strategy, DTB, `ath10k_pci`, and HAL details
 - **[docs/BUILD.md](docs/BUILD.md)**: Reproducible Ubuntu 24.04 / WSL2 build guide
+- **[CHANGELOG.md](CHANGELOG.md)**: Release history, thermal/power tuning notes, and build fixes
 - **[docs/SAFETY.md](docs/SAFETY.md)**: `0x2000000` bootloader ceiling, RAM-boot testing, and recovery notes
 - **[docs/AUDIO-AND-HDMI-IN.md](docs/AUDIO-AND-HDMI-IN.md)**: Verified 3.5 mm stereo audio & `TC358840` HDMI-in capture notes
 - **[docs/cluster.html](docs/cluster.html)**: 5-Pod Mainline Linux 6.12 cluster showcase (Docker Swarm, OpenMPI, `llama.cpp` RPC)

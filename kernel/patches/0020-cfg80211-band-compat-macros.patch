@@ -5,16 +5,16 @@ Subject: [PATCH] cfg80211: add IEEE80211_BAND_* compatibility macros for mac8021
 Restore IEEE80211_BAND_2GHZ/5GHZ/60GHZ/NUM_BANDS aliases to NL80211_BAND_*
 so in-tree mac80211 and ath/ath10k compile cleanly on Linux 4.4.302.
 ---
- include/net/cfg80211.h | 7 +++++++
+include/net/cfg80211.h | 7 +++++++
  1 file changed, 7 insertions(+)
 
 diff --git a/include/net/cfg80211.h b/include/net/cfg80211.h
-index 1111111..2222222 100644
+index 2e11af8..87610d6 100644
 --- a/include/net/cfg80211.h
 +++ b/include/net/cfg80211.h
-@@ -5570,4 +5570,11 @@ static inline bool cfg80211_is_element_inherited(const struct element *elem,
- 						 const struct element *non_inherit_elem);
- #endif
+@@ -5967,4 +5967,11 @@ void cfg80211_update_owe_info_event(struct net_device *netdev,
+  */
+ #define CFG80211_REMOVE_IEEE80211_BACKPORT 1
  
 +#ifndef IEEE80211_BAND_2GHZ
 +#define IEEE80211_BAND_2GHZ NL80211_BAND_2GHZ

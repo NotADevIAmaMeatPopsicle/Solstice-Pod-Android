@@ -7,27 +7,16 @@ btfm_slim_hw_init() is undefined at modpost. Also make the extldo sysfs
 attribute writable so LineageOS 22.2 QTI Bluetooth HAL can initialize
 QCA6174A/Rome cleanly.
 ---
- drivers/bluetooth/bluetooth-power.c | 15 ++++++++++++++-
- 1 file changed, 14 insertions(+), 1 deletion(-)
+drivers/bluetooth/bluetooth-power.c | 12 +++++++++++-
+ 1 file changed, 11 insertions(+), 1 deletion(-)
 
 diff --git a/drivers/bluetooth/bluetooth-power.c b/drivers/bluetooth/bluetooth-power.c
-index 1111111..2222222 100644
+index 99c18e3..f9a181d 100644
 --- a/drivers/bluetooth/bluetooth-power.c
 +++ b/drivers/bluetooth/bluetooth-power.c
-@@ -261,9 +261,13 @@ static int bluetooth_power(int on)
- 	if (bt_power_pdata->slim_dev) {
-+#ifdef CONFIG_BTFM_SLIM
- 		ret = btfm_slim_hw_init(
- 			bt_power_pdata->slim_dev->platform_data
- 		);
-+#else
-+		ret = -ENOSYS;
-+#endif
- 	}
- 
-@@ -435,7 +439,16 @@ static ssize_t enable_extldo(struct device *dev, struct device_attribute *attr,
- 	return snprintf(buf, 6, "%s\n", (enable) ? "true" : "false");
+@@ -387,7 +387,13 @@ static ssize_t enable_extldo(struct device *dev, struct device_attribute *attr,
  }
+ #endif
  
 -static DEVICE_ATTR(extldo, S_IRUGO, enable_extldo, NULL);
 +static ssize_t store_extldo(struct device *dev, struct device_attribute *attr,
@@ -38,7 +27,21 @@ index 1111111..2222222 100644
 +
 +static DEVICE_ATTR(extldo, S_IRUGO | S_IWUSR | S_IWGRP, enable_extldo, store_extldo);
  
- static int bt_power_populate_dt_pinfo(struct platform_device *pdev)
+ static int bluetooth_power_rfkill_probe(struct platform_device *pdev)
  {
+@@ -690,9 +696,13 @@ static long bt_ioctl(struct file *file, unsigned int cmd, unsigned long arg)
+ 			BT_PWR_ERR("slim_dev is null\n");
+ 			return -EINVAL;
+ 		}
++#ifdef CONFIG_BTFM_SLIM
+ 		ret = btfm_slim_hw_init(
+ 			bt_power_pdata->slim_dev->platform_data
+ 		);
++#else
++		ret = -ENOSYS;
++#endif
+ 		break;
+ 	case BT_CMD_PWR_CTRL:
+ 		pwr_cntrl = (int)arg;
 -- 
 2.43.0

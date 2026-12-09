@@ -382,8 +382,8 @@
       <h2>What is working today</h2>
       <div class="story-list">
         <div class="story-item">
-          <h3><span class="story-num">1</span>Fast cold self-boot into Android 15 (~26 s)</h3>
-          <p>Everything lives on internal eMMC (<code>boot</code>, <code>recovery</code>, and <code>system</code>) with <code>msm_watchdog_v2</code> enabled. Plug in power and it boots straight into Projectivy Launcher with no PC connected.</p>
+          <h3><span class="story-num">1</span>Clean self-boot into Android 15 (~98 s tuned, down from ~131 s) + TV tuning</h3>
+          <p>Everything lives on internal eMMC (<code>boot</code>, <code>recovery</code>, and <code>system</code>) with <code>msm_watchdog_v2</code> enabled. Disabling LG phone skin/battery thermal rules and tuning <code>init.power.sh</code> unlocks full Kryo (<code>1.59 / 2.15 GHz</code>) and Adreno 530 (<code>214&ndash;624 MHz</code>) clocks plus <code>noop</code> eMMC I/O, cutting Projectivy jank from <code>42.99%</code> to <code>5.06%</code>. (~43 s of early boot is kernel UART logging when <code>earlycon</code>/<code>ignore_loglevel</code> are present on the <code>boot</code> cmdline; in Projectivy, disabling <em>Focused card animation</em> also reduces idle GPU/CPU draw.)</p>
         </div>
         <div class="story-item">
           <h3><span class="story-num">2</span>Automatic 4K@60 Hz HDMI hot-plug &amp; TV input-switch reconnect</h3>
@@ -391,7 +391,7 @@
         </div>
         <div class="story-item">
           <h3><span class="story-num">3</span>Automatic Wi-Fi, Bluetooth A2DP, and 3.5 mm stereo audio</h3>
-          <p><code>init.pod.wifi.rc</code> loads <code>ath10k_pci</code> after <code>sys.boot_completed=1</code> so 5 GHz Wi-Fi and Bluetooth A2DP come up cleanly on every boot, and <code>J6 AUDIO</code> delivers verified left + right stereo audio over <code>SLIMBUS_6_RX</code>.</p>
+          <p><code>init.pod.wifi.rc</code> loads <code>ath10k_pci</code> after <code>sys.boot_completed=1</code> so 5 GHz Wi-Fi and Bluetooth A2DP come up cleanly on every boot, and <code>J6 AUDIO</code> delivers verified left + right stereo audio over <code>SLIMBUS_6_RX</code>. (Linux 4.4 <code>ath10k</code> does not fill <code>NL80211_STA_INFO_TX_BITRATE</code>, so <code>cmd wifi status</code> displays a static fallback <code>1 Mbps</code> Tx link speed while firmware rate control runs normally.)</p>
         </div>
         <div class="story-item">
           <h3><span class="story-num">4</span>Resumable, self-verifying TV installer</h3>
@@ -416,7 +416,7 @@
             <tr>
               <td><strong>YouTube (SmartTube)</strong></td>
               <td><span class="tag ok">Works great</span></td>
-              <td>Full 4K@60 Hz with Venus hardware decode, ad-free, remote-friendly.</td>
+              <td>Full 4K@60 Hz with Venus hardware decode, ad-free, remote-friendly. Select H.264 / HEVC / VP9 rather than AV1 (APQ8096 has no AV1 hardware decoder).</td>
             </tr>
             <tr>
               <td><strong>Xbox Remote Play / Cloud (Better xCloud)</strong></td>

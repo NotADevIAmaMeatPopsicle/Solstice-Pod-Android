@@ -38,10 +38,11 @@ We switched to **Projectivy Launcher** (ad-free, with a large Android TV theming
 
 ## What is working today
 
-1. **Fast cold self-boot into Android 15 (~26 s):** Everything lives on internal eMMC (`boot`, `recovery`, `system`) with `msm_watchdog_v2` enabled.
-2. **Automatic 4K@60 Hz HDMI hot-plug & TV input-switch reconnect:** `TLMM GPIO 127` wakes up native `HDMI 1` at `3840x2160@60` / `4096x2160@60` (`594 MHz` pixel clock), and our supervised `pod-hdmi-hotplug.sh` service automatically re-enables the external display whenever you switch TV inputs or hot-plug the cable.
-3. **Automatic Wi-Fi, Bluetooth A2DP, and 3.5 mm stereo audio:** `init.pod.wifi.rc` loads `ath10k_pci` after `sys.boot_completed=1`, and `J6 AUDIO` delivers verified left + right stereo audio over `SLIMBUS_6_RX`.
-4. **Resumable, self-verifying TV installer (`installer/flash-new-pod.ps1`):** Flashes and formats cleanly (even if your folder path has spaces), skips the phone setup wizard, hides the battery icon and phone status bar (`policy_control immersive.status=*`), locks landscape, disables 12 leftover phone apps, sets Projectivy Launcher as default home, and runs a pass/fail verification checklist. Pass `-Batch` to flash multiple Pods back-to-back, or re-run it to resume an interrupted unit over ADB.
+1. **Clean self-boot into Android 15 (~98 s tuned, down from ~131 s):** Everything lives on internal eMMC (`boot`, `recovery`, `system`) with `msm_watchdog_v2` enabled (~43 s of early boot is kernel UART logging when `earlycon`/`ignore_loglevel` are set on the `boot` cmdline).
+2. **Unlocked TV performance & thermal profile:** Disabling the LG G5 phone skin/battery thermal rules and tuning `init.power.sh` unlocks full Kryo (`1.59 / 2.15 GHz`) and Adreno 530 (`214–624 MHz`) boost clocks plus `noop` eMMC I/O, cutting Projectivy frame jank from `42.99%` to `5.06%`. *(Tip: toggling off Projectivy's `Settings -> Appearance -> Cards -> Focused card animation` stops its 60 FPS idle shader redraw for cooler standby.)*
+3. **Automatic 4K@60 Hz HDMI hot-plug & TV input-switch reconnect:** `TLMM GPIO 127` wakes up native `HDMI 1` at `3840x2160@60` / `4096x2160@60` (`594 MHz` pixel clock), and our supervised `pod-hdmi-hotplug.sh` service checks `/sys/class/graphics/fb1/connected` and automatically re-enables the external display whenever you switch TV inputs or hot-plug the cable (`0%` CPU when disconnected).
+4. **Automatic Wi-Fi, Bluetooth A2DP, and 3.5 mm stereo audio:** `init.pod.wifi.rc` loads `ath10k_pci` after `sys.boot_completed=1`, and `J6 AUDIO` delivers verified left + right stereo audio over `SLIMBUS_6_RX`. *(Note: Linux 4.4 `ath10k` does not populate `NL80211_STA_INFO_TX_BITRATE`, so `cmd wifi status` reports a static fallback `1 Mbps` Tx rate while QCA6174 firmware rate control runs at normal speed.)*
+5. **Resumable, self-verifying TV installer (`installer/flash-new-pod.ps1`):** Flashes and formats cleanly (even if your folder path has spaces), skips the phone setup wizard, hides the battery icon and phone status bar (`policy_control immersive.status=*`), sets `0.5x` animations, disables UI click sounds, locks landscape, disables 12 leftover phone apps, sets Projectivy Launcher as default home, and runs a pass/fail verification checklist. Pass `-Batch` to flash multiple Pods back-to-back, or re-run it to resume an interrupted unit over ADB.
 
 ## App compatibility (streaming & game streaming)
 
@@ -49,7 +50,7 @@ Because the Pod runs an unlocked custom Android 15 ROM without Google Android TV
 
 | Category / App | Status | Notes |
 | --- | --- | --- |
-| **YouTube (SmartTube)** | Works great | Full 4K@60 Hz with Venus hardware decode, ad-free, remote-friendly |
+| **YouTube (SmartTube)** | Works great | Full 4K@60 Hz with Venus hardware decode, ad-free, remote-friendly; select **H.264 / HEVC / VP9** rather than AV1 (APQ8096 has no AV1 hardware decoder) |
 | **Xbox Remote Play / Cloud (Better xCloud)** | Works great | Open-source Android TV app for streaming from a local Xbox or Xbox Cloud Gaming |
 | **PC Game Streaming (Steam Link)** | Works great | Low-latency streaming over Gigabit Ethernet with Bluetooth or USB controllers (install Steam Link via Aptoide TV) |
 | **Self-Hosted & Local Media (Plex, Jellyfin, Kodi, VLC)** | Works great | Full 4K hardware video decode; Plex installs from the official Plex download, or use Jellyfin/Kodi from upstream releases |

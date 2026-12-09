@@ -9,11 +9,14 @@ On APQ8096 msm_pcie without cnss:
 3. Disable pci_ps on wall-powered APQ8096 so QCA6174A stays awake during
    WMI/HTT initialization and steady-state operation.
 ---
+drivers/net/wireless/ath/ath10k/pci.c | 11 +++++++----
+ 1 file changed, 7 insertions(+), 4 deletions(-)
 
 diff --git a/drivers/net/wireless/ath/ath10k/pci.c b/drivers/net/wireless/ath/ath10k/pci.c
+index ca77861..63d2007 100644
 --- a/drivers/net/wireless/ath/ath10k/pci.c
 +++ b/drivers/net/wireless/ath/ath10k/pci.c
-@@ -1657,7 +1657,7 @@
+@@ -1657,7 +1657,7 @@ static int ath10k_pci_hif_start(struct ath10k *ar)
  	ath10k_pci_rx_post(ar);
  
  	pcie_capability_write_word(ar_pci->pdev, PCI_EXP_LNKCTL,
@@ -22,7 +25,7 @@ diff --git a/drivers/net/wireless/ath/ath10k/pci.c b/drivers/net/wireless/ath/at
  
  	return 0;
  }
-@@ -2815,12 +2815,15 @@
+@@ -2815,12 +2815,15 @@ static int ath10k_pci_napi_poll(struct napi_struct *ctx, int budget)
  		 * interrupts safer to check for pending interrupts for
  		 * immediate servicing.
  		 */
@@ -40,7 +43,7 @@ diff --git a/drivers/net/wireless/ath/ath10k/pci.c b/drivers/net/wireless/ath/at
  	}
  
  out:
-@@ -3243,7 +3246,7 @@
+@@ -3243,7 +3246,7 @@ static int ath10k_pci_probe(struct pci_dev *pdev,
  	ar_pci->dev = &pdev->dev;
  	ar_pci->ar = ar;
  	ar->dev_id = pci_dev->device;
@@ -49,3 +52,5 @@ diff --git a/drivers/net/wireless/ath/ath10k/pci.c b/drivers/net/wireless/ath/at
  	ar_pci->opaque_ctx.bus_ops = &ath10k_pci_bus_ops;
  	ar_pci->pci_soft_reset = pci_soft_reset;
  	ar_pci->pci_hard_reset = pci_hard_reset;
+-- 
+2.43.0
