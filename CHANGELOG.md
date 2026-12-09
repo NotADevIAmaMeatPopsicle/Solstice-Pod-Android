@@ -2,7 +2,7 @@
 
 All notable changes to **Solstice Pod Android** (`SP8096` / Mersive Solstice Pod Gen3) are documented in this file.
 
-## [Unreleased]
+## [v0.2.0] - 2026-12-08
 
 ### Added
 - **Boot & Recovery Packing Scripts in Tree:**
