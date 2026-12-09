@@ -8,7 +8,7 @@
    - `pod44-los22-boot-signed.img`
    - `pod44-los22-recovery-signed.img`
    - `pod-los22-system.simg`
-3. **Optional TV APKs** placed in `tv-apks/` (**Projectivy Launcher**, **Aptoide TV**, **SmartTube**, **F-Droid**, downloaded from their official releases; the installer also applies `0.5x` animation scales and disables UI click sound effects).
+3. **Optional TV APKs** placed in `tv-apks/` (**Projectivy Launcher**, **Aptoide TV**, **OpenPod**, **SmartTube**, **F-Droid**, downloaded from their official releases; the installer also sets full-scale `15/15` HDMI media volume, applies `0.5x` animation scales, and disables UI click sound effects).
 
 ## Steps (~5–10 Minutes per Unit)
 1. **Open the case and pull the board out:** Unplug power and any cables, flip the Pod over, peel back the **4 rubber feet**, take out the 4 case screws underneath, and lift off the bottom cover. You'll see **6 screws** holding the board in place (4 in the corners and 2 in the middle). Take those out and the board lifts right out. The aluminum heatsink block isn't bolted to the board (it's only held on with a light layer of thermal paste and can easily slip off), so just set it aside so you can see and reach the buttons on top.

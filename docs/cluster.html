@@ -289,7 +289,7 @@
     <div class="hero">
       <div>
         <h1>5-Pod SP8096 Linux Cluster</h1>
-        <p class="subtitle">Five reclaimed Mersive Solstice Pod Gen3 (<code>SP8096</code>) appliances running native bare-metal Mainline Linux <code>6.12.22</code> LTS over PoE+ Gigabit Ethernet — tested with Docker Swarm, Portainer CE, OpenMPI, and <code>llama.cpp</code> GGML_RPC.</p>
+        <p class="subtitle">Five reclaimed Mersive Solstice Pod Gen3 (<code>SP8096</code>) appliances running native bare-metal Mainline Linux <code>6.12.22</code> LTS over PoE+ Gigabit Ethernet: tested with Docker Swarm, Portainer CE, OpenMPI, and <code>llama.cpp</code> GGML_RPC.</p>
         <div class="pills">
           <span class="pill green">20× ARM64 Kryo Cores</span>
           <span class="pill green">18.2 GiB Pooled RAM</span>
@@ -382,7 +382,7 @@
       </table>
 
       <h3>Native eMMC vs. USB 3.0 Storage Tradeoffs</h3>
-      <p>CPU, RAM, and Gigabit Ethernet performance are identical across all three layouts — the choice only affects local storage capacity and rollback convenience:</p>
+      <p>CPU, RAM, and Gigabit Ethernet performance are identical across all three layouts (the choice only affects local storage capacity and rollback convenience):</p>
       <ul>
         <li><strong>Internal eMMC <code>system</code> only (<code>3 GiB</code>):</strong> Zero external hardware and leaves Android's <code>userdata</code> untouched, leaving ~<code>1.7 GiB</code> free on <code>/</code>.</li>
         <li><strong>Internal eMMC unlocked (used on workers <code>#2</code>–<code>#5</code>):</strong> Formatting unused <code>PARTLABEL=userdata</code> (<code>7 GiB</code> → <code>/var/lib/docker</code>) and <code>PARTLABEL=sti</code> (<code>4 GiB</code> → <code>/data</code>) increases free eMMC <strong>6.9×</strong> to <strong><code>11.8 GiB</code> free per worker</strong> without editing partition tables or touching factory partitions (<code>persist</code>, <code>modem</code>, <code>bt_firmware</code>).</li>
@@ -399,8 +399,8 @@
       </figure>
 
       <figure class="photo" style="margin-bottom: 18px;">
-        <img src="images/cluster-live-terminal.png" alt="Sanitized live terminal snapshot showing 5 Ready Docker Swarm nodes, 5/5 Portainer agents, 4 llama.cpp RPC devices, and per-node RAM, storage, and temperatures">
-        <figcaption>Live sanitized readout from manager <code>sp8096-desktop</code> (documentation RFC 5737 IPs substituted): 5/5 Swarm nodes <code>Ready</code>, 5/5 Portainer agents + Portainer CE UI, 4× <code>3,636 MiB</code> <code>GGML_RPC</code> workers, unlocked worker storage, and live temperatures.</figcaption>
+        <img src="images/cluster-live-terminal.png" alt="Live terminal snapshot showing 5 Ready Docker Swarm nodes, 5/5 Portainer agents, 4 llama.cpp RPC devices, and per-node RAM, storage, and temperatures">
+        <figcaption>Live cluster readout from manager <code>sp8096-desktop</code>: 5/5 Swarm nodes <code>Ready</code>, 5/5 Portainer agents + Portainer CE UI, 4&times; <code>3,636 MiB</code> <code>GGML_RPC</code> workers, unlocked worker storage, and live temperatures.</figcaption>
       </figure>
 
       <div class="grid-2">
@@ -442,7 +442,7 @@
           <tr>
             <td><strong>OpenMPI 4.1.4 (50M primes)</strong></td>
             <td><span class="badge ok">Verified</span></td>
-            <td>1 Pod (4c) → 5 Pods (20c, manager also running XFCE + OpenPod), exact <code>3,001,134</code> primes</td>
+            <td>1 Pod (4c) → 5 Pods (20c, manager also running XFCE), exact <code>3,001,134</code> primes</td>
             <td><code>12.064 s</code> → <code>3.125 s</code> (<strong>3.86×</strong>); temps <code>41.0–54.1 °C</code></td>
           </tr>
           <tr>
@@ -466,7 +466,7 @@
           <tr>
             <td><strong><code>llama.cpp</code> GGML_RPC (7B)</strong></td>
             <td><span class="badge wip">Partial</span></td>
-            <td><code>Qwen2.5-7B-Instruct Q4_K_M</code> (<code>4.47 GiB</code> — exceeds any single 3.6 GiB Pod) across 5 Pods</td>
+            <td><code>Qwen2.5-7B-Instruct Q4_K_M</code> (<code>4.47 GiB</code>, exceeding any single 3.6 GiB Pod) across 5 Pods</td>
             <td><strong>29/29 layers (<code>4,460 MiB</code>)</strong> sharded cleanly (<code>292 / 1,086 / 910 / 910 / 1,262 MiB</code>, <code>0.46 / 0.35 tok/s</code>, <code>45–53 °C</code>, zero OOM). Offloading untied <code>output.weight</code> to <code>RPC3</code> (<code>-ngl 29</code>) garbled output tokens; next test is <code>-ngl 28</code> keeping <code>output.weight</code> on local CPU.</td>
           </tr>
           <tr>

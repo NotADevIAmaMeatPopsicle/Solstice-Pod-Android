@@ -29,7 +29,7 @@ This repository holds the reproducible kernel patches (`0001`-`0028` on Linux `4
 | Subsystem | Hardware / Driver | Status | Notes |
 | --- | --- | --- | --- |
 | **Boot & OS** | `APQ8096`, 4 GB RAM, 16 GB eMMC | Working | Cold self-boot into Android 15 (LineageOS 22.2) on Linux `4.4.302-podmin+` |
-| **GPU & 4K Decode** | Adreno 530 + Qualcomm Venus | Working | `214-624 MHz` Adreno + smooth 4K H.264/HEVC/VP9 hardware decode (prefer H.264/HEVC over software AV1) |
+| **GPU & 4K Decode** | Adreno 530 + Qualcomm Venus | Working | `214-624 MHz` Adreno + smooth 4K H.264/HEVC/VP9 hardware decode (software AV1 decoders disabled by default in `patch-los22-pod-hals.sh`) |
 | **HDMI 1 (4K Out)** | Native `9a0000.qcom,hdmi_tx` (`GPIO 127`) | Working | Verified `4096x2160@60` & `3840x2160@60` (`594 MHz`), auto-enables on hot-plug / input switch |
 | **HDMI 2 (1080p Out)** | DSI0 -> `ADV7533` bridge + `SEC_MI2S_RX` audio | Working | `1920x1080@60` with clean HDMI audio |
 | **Wi-Fi (2.4 / 5 GHz)** | QCA6174A hw3.2 (upstream `ath10k_pci`) | Working | 5 GHz 802.11ac, auto-loaded after `sys.boot_completed=1` (idle `cmd wifi status` reports fallback `1 Mbps` Tx rate on Linux 4.4 `ath10k`) |
@@ -71,7 +71,7 @@ In `v0.2.0`, phone-oriented thermal rules that held the SoC at `1190 / 1478 MHz`
 
 1. **Build the Android 15 images:** Follow [`docs/BUILD.md`](docs/BUILD.md) on Ubuntu 24.04 / WSL2 to generate `pod44-los22-boot-signed.img`, `pod44-los22-recovery-signed.img`, and `pod-los22-system.simg`.
 2. **Open the case & back up stock partitions:** Follow the **[Solstice Pod Hub Teardown & Safety Guide](https://notadeviamameatpopsicle.github.io/Solstice-Pod-Hub/safety.html)** (and [`docs/SAFETY.md`](docs/SAFETY.md)) to save `boot`, `recovery`, `persist`, `modem`, and `bt_firmware`, then hold internal `VOL-` (`S3`) on power-up to enter Fastboot.
-3. **Flash & provision:** Use **[Pod Patcher v0.2.2](https://github.com/NotADevIAmaMeatPopsicle/Pod-Patcher/releases/latest)** (recommended cross-platform GUI with Easy Mode TV defaults and 33-app upstream picker) or [`installer/flash-new-pod.ps1`](installer/README.md) on Windows PowerShell. Both leave `persist`, `modem`, and `bt_firmware` untouched.
+3. **Flash & provision:** Use **[Pod Patcher v0.2.2](https://github.com/NotADevIAmaMeatPopsicle/Pod-Patcher/releases/latest)** (recommended cross-platform GUI with Easy Mode TV defaults and 34-app upstream picker including OpenPod) or [`installer/flash-new-pod.ps1`](installer/README.md) on Windows PowerShell. Both leave `persist`, `modem`, and `bt_firmware` untouched.
 
 ---
 
@@ -91,7 +91,7 @@ In `v0.2.0`, phone-oriented thermal rules that held the SoC at `1190 / 1478 MHz`
 - **[Solstice Pod Hub](https://notadeviamameatpopsicle.github.io/Solstice-Pod-Hub/)**: Central guide covering SP8096 hardware internals, Android 15 TV, Mainline Linux 6.12, OpenPod, Pod Patcher, and teardown/recovery
 - **[Pod-Patcher](https://github.com/NotADevIAmaMeatPopsicle/Pod-Patcher)**: Cross-platform Rust GUI flasher, upgrader, app picker, and SHA-256 backup/restore utility
 - **[Solstice-Pod-Linux](https://github.com/NotADevIAmaMeatPopsicle/Solstice-Pod-Linux)**: Mainline Linux `6.12.22` LTS kernel/DTS port, `TC358840` 1080p60 + `QUAT_MI2S` HDMI-IN capture, and 5-Pod cluster documentation
-- **[OpenPod](https://github.com/NotADevIAmaMeatPopsicle/OpenPod)**: Self-hosted local screen sharing, HDMI-IN compositor, signage, AirPlay, BYOM USB, MQTT, and Fleet Controller suite
+- **[OpenPod (`v1.0.0`)](https://github.com/NotADevIAmaMeatPopsicle/OpenPod/releases/tag/v1.0.0)**: Self-contained Android TV wireless screen sharing, scan-and-join QR, Touchless Markup, digital signage, room calendar, and Home Assistant MQTT APK (`io.openpod.tv`)
 
 Credit to [erikb-lab/solstice-pod-gen3-androidtv](https://github.com/erikb-lab/solstice-pod-gen3-androidtv) for the initial Solstice Pod Gen3 Android TV lead and bring-up work.
 

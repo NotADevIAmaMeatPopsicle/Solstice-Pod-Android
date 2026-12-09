@@ -10,9 +10,9 @@
 
 ## 2. Front HDMI Input (Toshiba `TC358840`)
 
-- **Android 15 status:** **Verified at the kernel & CLI capture layer** via RAM-booted `4.4.302-podmin+` with `CONFIG_MSMB_CAMERA=y` — live **1920×1080 UYVY** video frames (`msm_camera_v2`) and **48 kHz stereo L/R audio** (`QUAT_MI2S_TX`) both captured cleanly on hardware.
-- **Mainline Linux 6.12 status:** **Working (cold-boot verified)** — sustained `1920×1080p60` (`59.98 fps`) + simultaneous 48 kHz stereo capture in [Solstice-Pod-Linux](https://github.com/NotADevIAmaMeatPopsicle/Solstice-Pod-Linux) and live MJPEG/audio streaming in [OpenPod](https://github.com/NotADevIAmaMeatPopsicle/OpenPod).
-- **Remaining Android 15 work:** Flash the verified camera/HDMI-in kernel to Android eMMC `boot` (optional release update) and build an Android TV viewer app / A/V presentation surface on top of the verified `msm_camera_v2` + `QUAT_MI2S_TX` pipeline.
+- **Android 15 status:** **Verified at the kernel & CLI capture layer** via RAM-booted `4.4.302-podmin+` with `CONFIG_MSMB_CAMERA=y`: live **1920×1080 UYVY** video frames (`msm_camera_v2`) and **48 kHz stereo L/R audio** (`QUAT_MI2S_TX`) both captured cleanly on hardware.
+- **Mainline Linux 6.12 status:** **Working (cold-boot verified)**: sustained `1920×1080p60` (`59.98 fps`) + simultaneous 48 kHz stereo capture via `v4l2-ctl` / `media-ctl` / ALSA in [Solstice-Pod-Linux](https://github.com/NotADevIAmaMeatPopsicle/Solstice-Pod-Linux).
+- **Remaining Android 15 work:** Flash the verified camera/HDMI-in kernel to Android eMMC `boot` (optional release update) and wire `msm_camera_v2` + `QUAT_MI2S_TX` into **[OpenPod](https://github.com/NotADevIAmaMeatPopsicle/OpenPod)** (Phase 2) or a standalone Android TV viewer app.
 
 ### Hardware Wiring & Register Summary
 
@@ -34,9 +34,9 @@
 - **[0027-sp8096-quat-mi2s-tx-slave-capture.patch](../kernel/patches/0027-sp8096-quat-mi2s-tx-slave-capture.patch):** Adds `LPASS_BE_QUAT_MI2S_TX` (`msm-dai-q6-mi2s.3`) slave capture backend (`pod_quat_mi2s_be_ops`) using the unmodified stock Android DTB.
 - **[0028-sp8096-pod-hdmi-cci-dev.patch](../kernel/patches/0028-sp8096-pod-hdmi-cci-dev.patch):** Exposes `/dev/pod_hdmi_cci` (`POD_CCI_RESET`, `POD_CCI_READ`, `POD_CCI_WRITE`) for userspace `TC358840` control on CCI master 0 (`0x0f`).
 - **CLI capture tools (`tools/hdmi-in/`):**
-  - [`tc_ctrl.c`](../tools/hdmi-in/tc_ctrl.c) — Resets `TC358840`, writes a 256-byte audio EDID (single-byte CCI writes), configures `48 MHz` refclk and `360 MHz` DDR CSI-2 TX0 (`PLLCONF=0x303b`, `VOUT_FMT=0x01`, `INIT_END=1`, `VI_MUTE=0xc0`), and triggers LP11 → HS transition.
-  - [`android_hdmi_cap.c`](../tools/hdmi-in/android_hdmi_cap.c) — Drives `msm_camera_v2` (`CSIPHY0 → CSID0 → ISPIF0 → VFE0 RDI0` with `num_vfe=2`, `ISP_NATIVE_BUF_BIT`, `UPDATE_STREAM_ADD_BUFQ`, `frame_base=1`, and bitmask `VIDIOC_SUBSCRIBE_EVENT`) to capture `1920×1080` UYVY frames.
-  - [`android_rec.c`](../tools/hdmi-in/android_rec.c) — Records 48 kHz stereo PCM from `/dev/snd/pcmC0D0c` via `MultiMedia1 Mixer QUAT_MI2S_TX=1`.
+  - [`tc_ctrl.c`](../tools/hdmi-in/tc_ctrl.c): Resets `TC358840`, writes a 256-byte audio EDID (single-byte CCI writes), configures `48 MHz` refclk and `360 MHz` DDR CSI-2 TX0 (`PLLCONF=0x303b`, `VOUT_FMT=0x01`, `INIT_END=1`, `VI_MUTE=0xc0`), and triggers LP11 → HS transition.
+  - [`android_hdmi_cap.c`](../tools/hdmi-in/android_hdmi_cap.c): Drives `msm_camera_v2` (`CSIPHY0 → CSID0 → ISPIF0 → VFE0 RDI0` with `num_vfe=2`, `ISP_NATIVE_BUF_BIT`, `UPDATE_STREAM_ADD_BUFQ`, `frame_base=1`, and bitmask `VIDIOC_SUBSCRIBE_EVENT`) to capture `1920×1080` UYVY frames.
+  - [`android_rec.c`](../tools/hdmi-in/android_rec.c): Records 48 kHz stereo PCM from `/dev/snd/pcmC0D0c` via `MultiMedia1 Mixer QUAT_MI2S_TX=1`.
 
 ### Hardware Verification Results (Android 15 RAM Boot)
 

@@ -327,6 +327,7 @@
         <a href="#flash">Teardown &amp; flash</a>
         <a href="software.html">Software &amp; UI</a>
         <a href="cluster.html">5-Pod Cluster</a>
+        <a href="https://notadeviamameatpopsicle.github.io/Solstice-Pod-Hub/">Pod Hub</a>
         <a href="https://github.com/NotADevIAmaMeatPopsicle/Solstice-Pod-Android">GitHub</a>
       </nav>
     </div>
@@ -377,7 +378,7 @@
       </div>
 
       <div class="callout">
-        <strong>Building custom kernels?</strong> Because the enclosure has no external reset button, test custom kernels with <code>fastboot boot</code> (RAM boot) before flashing—see <a href="https://github.com/NotADevIAmaMeatPopsicle/Solstice-Pod-Android/blob/main/docs/SAFETY.md">docs/SAFETY.md</a> for recovery and bootloader layout notes.
+        <strong>Building custom kernels?</strong> Because the enclosure has no external reset button, test custom kernels with <code>fastboot boot</code> (RAM boot) before flashing: see <a href="https://github.com/NotADevIAmaMeatPopsicle/Solstice-Pod-Android/blob/main/docs/SAFETY.md">docs/SAFETY.md</a> for recovery and bootloader layout notes.
       </div>
     </section>
 
@@ -431,7 +432,7 @@
               <td><strong>GPU &amp; 4K Decode</strong></td>
               <td>Adreno 530 + Qualcomm Venus</td>
               <td><span class="tag ok">Working</span></td>
-              <td>Smooth 4K hardware decode</td>
+              <td>Smooth 4K hardware H.264/HEVC/VP9 decode (software AV1 disabled by default in <code>patch-los22-pod-hals.sh</code>)</td>
             </tr>
             <tr>
               <td><strong>HDMI 1 (4K Out)</strong></td>
@@ -473,7 +474,7 @@
               <td><strong>HDMI Input</strong></td>
               <td>Toshiba <code>TC358840</code> (HDMI &rarr; CSI-2 + <code>QUAT_MI2S_TX</code>)</td>
               <td><span class="tag ok">Verified (RAM boot)</span></td>
-              <td>Live 1920&times;1080 UYVY video (<code>msm_camera_v2</code>) + 48 kHz stereo audio verified on Android 15 (Android UI app pending); cold-boot <strong>Working</strong> on <a href="https://github.com/NotADevIAmaMeatPopsicle/Solstice-Pod-Linux">Linux 6.12</a> &amp; <a href="https://github.com/NotADevIAmaMeatPopsicle/OpenPod">OpenPod</a></td>
+              <td>Live 1920&times;1080 UYVY video (<code>msm_camera_v2</code>) + 48 kHz stereo audio verified on Android 15 (OpenPod Phase 2 viewer planned); cold-boot <strong>Working</strong> on <a href="https://github.com/NotADevIAmaMeatPopsicle/Solstice-Pod-Linux">Linux 6.12</a></td>
             </tr>
             <tr>
               <td><strong>HDMI-CEC</strong></td>
@@ -551,7 +552,7 @@
             <li>Download the latest standalone binary from <a href="https://github.com/NotADevIAmaMeatPopsicle/Pod-Patcher/releases/latest">Pod Patcher Releases</a> (or build from source with <code>cargo build --release</code>). Because the prebuilt binaries are unsigned, Windows SmartScreen will prompt <em>"Windows protected your PC"</em>: click <strong>More info &rarr; Run anyway</strong> (macOS: right-click &rarr; <strong>Open</strong>). <strong>Android 15 TV</strong>, <strong>Linux Desktop</strong>, and <strong>Linux Server</strong> are active today; <strong>Windows ARM64</strong> remains work in progress.</li>
             <li>Open <strong>Pod Patcher</strong>. The <strong>Live Self-Checks</strong> sidebar verifies <code>adb</code>/<code>fastboot</code>, your OS images, and Windows fastboot drivers. If Platform Tools are missing, click <strong>Download Platform Tools</strong> once to install Google's official copy automatically.</li>
             <li>Go to <strong>Paths &amp; Settings</strong> and select your <strong>OS Images Folder</strong> (<code>out/images</code>).</li>
-            <li><em>(Optional)</em> Open <strong>App Picker</strong> to pick upstream apps (Vanilla default is just <strong>Projectivy Launcher</strong> and <strong>Aptoide TV</strong>; 31 more vetted open-source/official apps are opt-in) and click <strong>Download Selected to APKs Folder</strong>.</li>
+            <li><em>(Optional)</em> Open <strong>App Picker</strong> to pick upstream apps (Vanilla default is just <strong>Projectivy Launcher</strong> and <strong>Aptoide TV</strong>; 32 more vetted open-source/official apps including <strong>OpenPod</strong> are opt-in) and click <strong>Download Selected to APKs Folder</strong>.</li>
             <li>With your Pod showing as <code>FASTBOOT</code> in <strong>Connected Pods</strong>, open <strong>Install &amp; Upgrade</strong> and click <strong>Start Clean Install / Resume</strong>. Pod Patcher flashes, formats <code>userdata</code>/<code>cache</code> as <code>ext4</code>, applies safe TV defaults (switch to <strong>Advanced</strong> mode for opt-in Wireless ADB, USB MTP, or granular toggles), installs cached APKs, and runs a pass/fail check without ever touching <code>persist</code>, <code>modem</code>, or <code>bt_firmware</code>.</li>
           </ol>
           <p><strong>Option B: Windows PowerShell CLI script</strong></p>

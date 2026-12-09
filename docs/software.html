@@ -297,6 +297,7 @@
         <a href="index.html#flash">Teardown &amp; flash</a>
         <a href="software.html" class="active">Software &amp; UI</a>
         <a href="cluster.html">5-Pod Cluster</a>
+        <a href="https://notadeviamameatpopsicle.github.io/Solstice-Pod-Hub/">Pod Hub</a>
         <a href="https://github.com/NotADevIAmaMeatPopsicle/Solstice-Pod-Android">GitHub</a>
       </nav>
     </div>
@@ -416,7 +417,7 @@
             <tr>
               <td><strong>YouTube (SmartTube)</strong></td>
               <td><span class="tag ok">Works great</span></td>
-              <td>Full 4K@60 Hz with Venus hardware decode, ad-free, remote-friendly. Select H.264 / HEVC / VP9 rather than AV1 (APQ8096 has no AV1 hardware decoder).</td>
+              <td>Full 4K@60 Hz with Venus hardware decode, ad-free, remote-friendly. Software AV1 decoders are disabled by default in <code>patch-los22-pod-hals.sh</code> on <code>main</code> (on older builds, pick H.264 / HEVC / VP9 in player settings).</td>
             </tr>
             <tr>
               <td><strong>Xbox Remote Play / Cloud (Better xCloud)</strong></td>
@@ -466,8 +467,8 @@
           <p>Projectivy Launcher is up and clean, ready for whatever custom 4K wallpapers, icon packs, and streaming apps you want to add from its theming community.</p>
         </div>
         <div class="card">
-          <h3>HDMI Input (<code>TC358840</code>)</h3>
-          <p>Live 1920&times;1080 UYVY HDMI video capture (<code>msm_camera_v2</code>) and 48 kHz stereo audio capture (<code>QUAT_MI2S_TX</code>) are verified on RAM-booted Android 15 via <code>tools/hdmi-in/</code> (and cold-boot verified on Mainline Linux 6.12 + <a href="https://github.com/NotADevIAmaMeatPopsicle/OpenPod">OpenPod</a>). Remaining Android work is flashing that verified kernel to eMMC and adding an Android TV viewer app.</p>
+          <h3>HDMI Input (<code>TC358840</code>) &amp; Wireless Collaboration</h3>
+          <p>Wireless presentation on Android 15 runs today via <a href="https://github.com/NotADevIAmaMeatPopsicle/OpenPod/releases/tag/v1.0.0">OpenPod v1.0.0</a> (<code>io.openpod.tv</code>). Live 1920&times;1080 UYVY HDMI video capture (<code>msm_camera_v2</code>) and 48 kHz stereo audio capture (<code>QUAT_MI2S_TX</code>) are verified on RAM-booted Android 15 via <code>tools/hdmi-in/</code> and cold-boot verified on Mainline Linux 6.12 (<a href="https://github.com/NotADevIAmaMeatPopsicle/Solstice-Pod-Linux">Solstice-Pod-Linux</a>), with Android HDMI-IN integration planned for OpenPod Phase 2.</p>
         </div>
       </div>
     </section>

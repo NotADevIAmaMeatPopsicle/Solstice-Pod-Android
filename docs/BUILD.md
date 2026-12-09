@@ -52,8 +52,8 @@ bash /path/to/repo/kernel/scripts/build-minimal-diagnostic.sh
 
 # Build static arm64 HDMI-CEC daemon (install to /vendor/bin/pod-cec-daemon)
 aarch64-linux-gnu-gcc -static -O2 -Wall -Wextra \
-  /path/to/repo/system/cec/pod-cec-daemon.c -o "$POD_OUT_DIR/../pod-cec-daemon"
-aarch64-linux-gnu-strip "$POD_OUT_DIR/../pod-cec-daemon"
+  /path/to/repo/system/cec/pod-cec-daemon.c -o "$POD_WORK/pod-cec-daemon"
+aarch64-linux-gnu-strip "$POD_WORK/pod-cec-daemon"
 
 # Build DTB, enforce < 0x2000000 layout ceiling, pack & verify signed boot and recovery images
 # (You can alternatively reuse signed TWRP from erikb-lab/solstice-pod-gen3-androidtv for recovery.)
@@ -68,7 +68,7 @@ bash /path/to/repo/kernel/scripts/pack-los22-recovery.sh
 
 ## 4. Build the Patched LineageOS 22.2 System Image
 
-Run `prepare-pod-los22-system.sh` **first** (it removes LG `sns`/`drm`/`mpt` fstab mounts and sets initial `7600000.dwc3` USB props), then run `patch-los22-pod-hals.sh` (which installs `firmware-5.bin`, `wlan.ko`, `init.pod.wifi.rc`, `pod-hdmi-hotplug.sh`, `pod-cec-daemon`, `thermal-engine-8996.conf`, and `init.power.sh`):
+Run `prepare-pod-los22-system.sh` **first** (it removes LG `sns`/`drm`/`mpt` fstab mounts and sets initial `7600000.dwc3` USB props), then run `patch-los22-pod-hals.sh` (which installs `firmware-5.bin`, `wlan.ko`, `init.pod.wifi.rc`, `pod-hdmi-hotplug.sh`, `pod-cec-daemon`, `thermal-engine-8996.conf`, and `init.power.sh`, disables software AV1 decoders, sets full-scale `15/15` HDMI media volume default, and sets `ro.radio.noril=yes` to eliminate telephony ANRs):
 
 ```bash
 export POD_DONOR_DIR="$POD_WORK/h850-donor"
